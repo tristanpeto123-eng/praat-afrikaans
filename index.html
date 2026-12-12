@@ -69,6 +69,9 @@ textarea{background:var(--card);color:var(--tx);border:2px solid var(--card2);bo
 .nd:active circle{opacity:.7}
 .slots{display:flex;flex-wrap:wrap;gap:8px;min-height:58px;padding:10px;border-radius:16px;background:var(--card);margin:10px 0;border:2px dashed #ffffff1c}
 .tile{background:var(--card2);color:var(--tx);border:0;border-radius:12px;padding:10px 14px;font-size:17px;font-weight:700;box-shadow:0 3px 0 #0e1a2e}.tile:active{transform:translateY(2px)}
+.area .pct{font-size:20px;font-weight:800;color:hsl(var(--h) 85% 70%)}
+.dots{display:flex;align-items:center;gap:5px;margin-top:8px}.dots span{width:9px;height:9px;border-radius:50%;background:hsl(var(--h) 85% 65%)}.dots span.gold{background:#ffd24a;box-shadow:0 0 6px #ffd24a}.dots small{margin-left:6px;font-size:12px}
+.treewrap{background:radial-gradient(60% 40% at 25% 30%,hsl(var(--nb,200) 70% 40%/.35),transparent),radial-gradient(55% 45% at 80% 70%,hsl(calc(var(--nb,200) + 60) 70% 40%/.25),transparent),#060b18}
 </style></head><body>
 <header><b style="display:flex;align-items:center"><svg viewBox="0 0 900 600" width="30" height="20" style="border-radius:3px;vertical-align:-3px;margin-right:6px" aria-label="South African flag"><defs><clipPath id="fc"><rect width="900" height="600"/></clipPath></defs><g clip-path="url(#fc)"><rect width="900" height="300" fill="#E03C31"/><rect y="300" width="900" height="300" fill="#001489"/><path d="M0 0L345 300H900M0 600L345 300" fill="none" stroke="#fff" stroke-width="190" stroke-linejoin="miter"/><path d="M0 0L345 300H900M0 600L345 300" fill="none" stroke="#007749" stroke-width="100" stroke-linejoin="miter"/><path d="M0 0V600L300 300Z" fill="#FFB81C"/><path d="M0 70V530L205 300Z" fill="#000"/></g></svg><span class="lg">Praat</span></b><div class="stats"><span id="st">🔥0</span><span id="xp">⭐0</span><button id="au" title="Audio on/off">🔊</button></div></header>
 <div id="splash"><img src="family.jpg" alt="Family photo"><p>Aan my dierbare ouma, oupa, ma, tannie, oom.<br>Julle is alles vir my; julle sal altyd in my hart wees.</p><button id="go">Gaan voort</button></div>
@@ -109,32 +112,54 @@ const due=()=>ALL.filter(x=>S.box[x.k]&&S.box[x.k].due<=Date.now());
 let tab="learn";
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));render()});
 function render(){({learn,review:()=>startReview(),cards:cardsHome,words,me})[tab]()}
-const POS={greet:[180,585,null],intro:[95,485,"greet"],num:[265,485,"greet"],fam:[50,370,"intro"],food:[150,375,"intro"],col:[235,365,"num"],day:[298,385,"num"],ani:[70,255,"fam"],out:[185,255,"food"],verb:[285,255,"day"],slang:[180,125,"out"]};
-const YO=380;Object.values(POS).forEach(v=>v[1]+=YO);
-const GPOS={g1:[180,420,"slang"],g2:[80,330,"g1"],g3:[270,330,"g1"],g4:[50,220,"g2"],g5:[180,230,"g2"],g6:[310,220,"g3"],g7:[180,95,"g5"]};
-const EXTRA=[["col","out"],["verb","slang"],["food","ani"],["g3","g5"],["g4","g7"],["g6","g7"]];
+const AREAS=[
+{id:"basics",n:"Greetings & Basics",ic:"👋",hue:35,d:"Say hello, introduce yourself, count and name the days",h:390,u:[["greet",180,320,null],["intro",95,210,"greet"],["num",265,210,"greet"],["day",180,90,"num"]],x:[["intro","day"]]},
+{id:"people",n:"People & Animals",ic:"👪",hue:170,d:"Family, colours and animals",h:390,u:[["fam",180,320,null],["col",100,190,"fam"],["ani",260,190,"fam"]],x:[]},
+{id:"food",n:"Food & Going Out",ic:"🍞",hue:12,d:"Order at a café, ask for directions",h:330,u:[["food",180,270,null],["out",180,110,"food"]],x:[]},
+{id:"life",n:"Actions & Local Life",ic:"🔥",hue:350,d:"Everyday verbs and South African slang",h:330,u:[["verb",180,270,null],["slang",180,110,"verb"]],x:[]},
+{id:"grammar",n:"Grammar",ic:"🔀",hue:275,d:"Word order, questions, nie, past tense and more",h:520,u:[["g1",180,450,null],["g2",85,350,"g1"],["g3",275,350,"g1"],["g4",55,230,"g2"],["g5",180,240,"g2"],["g6",305,230,"g3"],["g7",180,100,"g5"]],x:[["g3","g5"],["g4","g7"],["g6","g7"]]}
+];
+const allUnits=()=>[...U,...GU];
+const unitName=id=>(allUnits().find(x=>x.id===id)||{}).n;
+const areaOf=id=>AREAS.find(a=>a.u.some(v=>v[0]===id));
+const upct=id=>{const s=step[id]||{};return Math.round((s.a?20:0)+(s.b?20:0)+Math.min(4,S.done[id]||0)/4*60)};
+const apct=a=>Math.round(a.u.reduce((t,v)=>t+upct(v[0]),0)/a.u.length);
 function learn(){
+ window.scrollTo(0,0);
  const dailyGoal=20,pc=Math.min(100,S.today.n/dailyGoal*100),hr=new Date().getHours();
- const ALLU=[...U,...GU],mastered=ALLU.filter(u=>(S.done[u.id]||0)>=4).length;
- const PP={...POS,...GPOS};
- let rnd=7;const rf=()=>(rnd=(rnd*9301+49297)%233280)/233280;
- let sv=`<svg id="tree" viewBox="0 0 360 1030" xmlns="http://www.w3.org/2000/svg"><defs><filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`;
- for(let i=0;i<170;i++){const x=rf()*360,y=rf()*1030,r=rf()*1.1+.2;sv+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(rf()*.6+.15).toFixed(2)}" class="tw" style="animation-delay:${(rf()*4).toFixed(1)}s"/>`}
- sv+=`<text x="180" y="40" text-anchor="middle" class="lb" style="font-size:12px;fill:#d7b8ff">GRAMMAR</text>`;
- const edges=[];ALLU.forEach(u=>{const f=PP[u.id][2];if(f)edges.push([f,u.id])});EXTRA.forEach(e=>edges.push(e));
- edges.forEach(([a,b])=>{const A=PP[a],B=PP[b],lit=(S.done[a]||0)>0&&(S.done[b]||0)>0;sv+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${a[0]==="g"||b[0]==="g"?"#d7b8ff":"#fff"}" stroke-width="${lit?1.4:.8}" opacity="${lit?.85:.3}"/>`});
- ALLU.forEach(u=>{const [x,y]=PP[u.id],p=S.done[u.id]||0,m=p>=4,g=u.id[0]==="g"&&/^g\d$/.test(u.id),col=m?"#ffd24a":p>0?(g?"#d7a8ff":"#8fd4ff"):(g?"#cdb8e8":"#c9d3e6");
-  sv+=`<g class="nd" data-u="${u.id}" style="cursor:pointer">`;
-  if(p>0)sv+=`<circle cx="${x}" cy="${y}" r="${m?13:10}" fill="${col}" opacity=".7" filter="url(#gl)"/>`;
-  sv+=`<circle cx="${x}" cy="${y}" r="26" fill="transparent"/>`;
-  if(p>0){const R=14,C=2*Math.PI*R;sv+=`<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${C*Math.min(1,p/4)} ${C}" transform="rotate(-90 ${x} ${y})" stroke-linecap="round"/>`}
-  sv+=`<circle cx="${x}" cy="${y}" r="${m?7:5}" fill="${col}"/><circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`;
-  sv+=`<text x="${x}" y="${y+30}" text-anchor="middle" class="lb">${esc(u.n)}</text></g>`});
- sv+=`</svg>`;
+ const tot=Math.round(AREAS.reduce((t,a)=>t+apct(a)*a.u.length,0)/AREAS.reduce((t,a)=>t+a.u.length,0));
  app.innerHTML=`<div class="hero"><div class="ring" style="--p:${pc}"><b>${S.today.n}/${dailyGoal}</b></div><div><h2>${hr<12?"Goeiemore":hr<18?"Goeiemiddag":"Goeienaand"}!</h2><p>${S.today.n>=dailyGoal?"Daily goal reached. Mooi so!":"Do "+(dailyGoal-S.today.n)+" more exercises to hit today's goal."}</p></div></div>
- <div class="tree-head"><span>SKILL TREE</span><b>Constellations mastered ${mastered}/${ALLU.length}</b></div><div class="treewrap">${sv}</div><p class="sub" style="text-align:center">Tap a star to begin. Start at the bottom with words, then climb to the purple grammar stars. Complete practice 4 times to turn a star gold.</p>`;
+ <div class="tree-head"><span>YOUR AREAS</span><b>Overall ${tot}%</b></div>`+
+ AREAS.map(a=>{const pp=apct(a),m=a.u.filter(v=>(S.done[v[0]]||0)>=4).length;return `<div class="unit area" style="--h:${a.hue}" data-a="${a.id}"><div class="ic">${a.ic}</div><div style="flex:1"><h3>${a.n}</h3><p>${a.d}</p><div class="bar"><i style="width:${pp}%"></i></div><div class="dots">${a.u.map(v=>`<span style="opacity:${.25+upct(v[0])/100*.75}" class="${(S.done[v[0]]||0)>=4?"gold":""}"></span>`).join("")}<small>${m}/${a.u.length} mastered</small></div></div><div class="pct">${pp}%</div></div>`}).join("");
+ app.querySelectorAll(".area").forEach(e=>e.onclick=()=>areaPage(e.dataset.a));
+}
+let curArea=null;
+function areaPage(aid){
+ window.scrollTo(0,0);
+ const a=AREAS.find(x=>x.id===aid);curArea=aid;
+ const pos=Object.fromEntries(a.u.map(v=>[v[0],v]));
+ let rnd=aid.length*13+5;const rf=()=>(rnd=(rnd*9301+49297)%233280)/233280;
+ let sv=`<svg id="tree" viewBox="0 0 360 ${a.h}" xmlns="http://www.w3.org/2000/svg"><defs><filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`;
+ for(let i=0;i<Math.round(a.h/7);i++){const x=rf()*360,y=rf()*a.h,r=rf()*1.1+.2;sv+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(rf()*.6+.15).toFixed(2)}" class="tw" style="animation-delay:${(rf()*4).toFixed(1)}s"/>`}
+ const edges=[];a.u.forEach(v=>{if(v[3])edges.push([v[3],v[0]])});a.x.forEach(e=>edges.push(e));
+ const lc=`hsl(${a.hue} 90% 85%)`;
+ edges.forEach(([f,t])=>{const A=pos[f],B=pos[t],lit=upct(f)>=60&&upct(t)>0;sv+=`<line x1="${A[1]}" y1="${A[2]}" x2="${B[1]}" y2="${B[2]}" stroke="${lc}" stroke-width="${lit?1.5:.8}" opacity="${lit?.9:.3}"/>`});
+ a.u.forEach(v=>{const [id,x,y]=v,pc=upct(id),m=(S.done[id]||0)>=4,col=m?"#ffd24a":pc>0?`hsl(${a.hue} 90% 72%)`:"#c9d3e6";
+  sv+=`<g class="nd" data-u="${id}" style="cursor:pointer">`;
+  if(pc>0)sv+=`<circle cx="${x}" cy="${y}" r="${m?14:11}" fill="${col}" opacity=".7" filter="url(#gl)"/>`;
+  sv+=`<circle cx="${x}" cy="${y}" r="28" fill="transparent"/>`;
+  const R=15,C=2*Math.PI*R;sv+=`<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="#ffffff22" stroke-width="2.5"/>`;
+  if(pc>0)sv+=`<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${C*pc/100} ${C}" transform="rotate(-90 ${x} ${y})" stroke-linecap="round"/>`;
+  sv+=`<circle cx="${x}" cy="${y}" r="${m?7:5}" fill="${col}"/><circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`;
+  sv+=`<text x="${x}" y="${y+32}" text-anchor="middle" class="lb">${esc(unitName(id))}</text><text x="${x}" y="${y+45}" text-anchor="middle" class="lb" style="font-size:10px;fill:${col}">${pc}%</text></g>`});
+ sv+=`</svg>`;
+ const pp=apct(a);
+ app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><h3>${a.ic} ${a.n}</h3></div>
+ <div class="hero" style="margin-top:10px"><div class="ring" style="--p:${pp}"><b>${pp}%</b></div><div><h2>${a.u.filter(v=>(S.done[v[0]]||0)>=4).length}/${a.u.length} mastered</h2><p>Each star fills as you learn the words, finish the conversations and practise.</p></div></div>
+ <div class="treewrap" style="--nb:${a.hue}">${sv}</div>
+ <p class="sub" style="text-align:center">Tap a star to open it. 20% learn, 20% conversation, 60% practice (4 rounds turns it gold).</p>`;
+ $("#bk").onclick=learn;
  app.querySelectorAll(".nd").forEach(e=>e.onclick=()=>unitPage(e.dataset.u));
- const tw=app.querySelector(".treewrap");
 }
 // ---------- exercise engine
 function mkQ(item,pool,type){
@@ -210,7 +235,7 @@ verb:{g:"Past tense: put 'het' before the verb and 'ge-' on the verb: ek werk be
 slang:{g:"'Ja-nee' is a classic South African phrase that means 'yes, indeed'. 'Sjoe' means 'wow'. 'Plesier' on its own is a casual short form of 'Dis ’n plesier' (it's a pleasure), used to answer thanks. 'Jy is welkom' also exists but is a word-for-word copy of English that locals rarely say. 'Ag' softens a sentence: Ag nee! means 'oh no!'.",d2:[["Pieter","Hoe was die braai?","How was the braai?"],["Anna","Dit was baie lekker!","It was very nice!"],["Pieter","Lekker, boet!","Great, mate!"]]}};
 Object.keys(EX2).forEach(k=>{D[k].g=EX2[k].g;D[k].dlg2=EX2[k].d2});
 function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?0:j}for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
-let step={};
+let step=(S.steps=S.steps||{});
 const GU=[
 {id:"g1",n:"Verb Second",ic:"🔀"},{id:"g2",n:"Questions",ic:"❓"},{id:"g3",n:"Negation (nie)",ic:"🚫"},{id:"g4",n:"Past Tense",ic:"⏪"},{id:"g5",n:"Modal Verbs",ic:"🧩"},{id:"g6",n:"Linking Clauses",ic:"🔗"},{id:"g7",n:"Polite or Casual",ic:"🎩"}];
 GU[0].d="Why word order flips after time words";GU[1].d="Verb first, then subject";GU[2].d="The double nie";GU[3].d="het + ge-";GU[4].d="kan, moet, wil, sal";GU[5].d="want, omdat, dat";GU[6].d="jy or u, and polite requests";
@@ -267,7 +292,7 @@ function gUnitPage(id){
  <div class="unit" style="--h:270" id="s1"><div class="ic">1</div><div style="flex:1"><h3>Learn the rule</h3><p>${GM[id].pages.length} short pages with examples</p></div><div>${s.a?"✅":"▶"}</div></div>
  <div class="unit" style="--h:270" id="s2"><div class="ic">2</div><div style="flex:1"><h3>In a conversation</h3><p>See it used, then reply</p></div><div>${s.b?"✅":"▶"}</div></div>
  <div class="unit" style="--h:270" id="s3"><div class="ic">3</div><div style="flex:1"><h3>Practice</h3><p>Pick the right order and build sentences</p></div><div class="stars">${"★".repeat(Math.min(4,S.done[id]||0))||"▶"}</div></div>`;
- $("#bk").onclick=learn;$("#s1").onclick=()=>gTeach(id);$("#s2").onclick=()=>convo(id);$("#s3").onclick=()=>startG(id);
+ $("#bk").onclick=()=>{const a=areaOf(id);a?areaPage(a.id):learn()};$("#s1").onclick=()=>gTeach(id);$("#s2").onclick=()=>convo(id);$("#s3").onclick=()=>startG(id);
 }
 function gTeach(id){
  const P=GM[id].pages;let i=0;
@@ -298,7 +323,7 @@ function unitPage(id){
  <div class="unit" id="s1"><div class="ic">1</div><div style="flex:1"><h3>Learn the words</h3><p>${u.w.length} items with sound and a tip</p></div><div>${s.a?"✅":"▶"}</div></div>
  <div class="unit" id="s2"><div class="ic">2</div><div style="flex:1"><h3>Conversation</h3><p>Two conversations: read, listen, then reply</p></div><div>${s.b?"✅":"▶"}</div></div>
  <div class="unit" id="s3"><div class="ic">3</div><div style="flex:1"><h3>Practice</h3><p>10 exercises · earn stars</p></div><div>${"★".repeat(Math.min(4,S.done[id]||0))||"▶"}</div></div>`;
- $("#bk").onclick=learn;$("#s1").onclick=()=>teach(id);$("#s2").onclick=()=>convo(id);$("#s3").onclick=()=>startLesson(id);
+ $("#bk").onclick=()=>{const a=areaOf(id);a?areaPage(a.id):learn()};$("#s1").onclick=()=>teach(id);$("#s2").onclick=()=>convo(id);$("#s3").onclick=()=>startLesson(id);
 }
 function teach(id){
  const u=U.find(x=>x.id===id),items=u.w;let i=-1;
@@ -373,8 +398,8 @@ function answer(ok,btn,typed,note){
 function confetti(){const c=["#ffb020","#34d399","#4f9dff","#f87171","#c084fc"];for(let i=0;i<40;i++){const d=document.createElement("div");d.className="conf";d.style.left=Math.random()*100+"vw";d.style.background=c[i%5];d.style.animationDelay=Math.random()*.5+"s";d.style.animationDuration=1.4+Math.random()+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
 function finish(){confetti();
  let msg="";if(run.unit){S.done[run.unit]=(S.done[run.unit]||0)+1;S.xp+=20}save();hdr();
- app.innerHTML=`<div class="big">🏆</div><h2 style="text-align:center">Klaar! Well done</h2><p class="sub" style="text-align:center">${run.wrong} mistake${run.wrong==1?"":"s"} · +${run.unit?20:0} bonus XP</p><button class="btn" id="b1">Back to lessons</button>${run.unit?`<button class="btn sec" id="b2">Another round</button>`:""}`;
- $("#b1").onclick=()=>{tab="learn";document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.t==="learn"));learn()};
+ app.innerHTML=`<div class="big">🏆</div><h2 style="text-align:center">Klaar! Well done</h2><p class="sub" style="text-align:center">${run.wrong} mistake${run.wrong==1?"":"s"} · +${run.unit?20:0} bonus XP</p><button class="btn" id="b1">Back to area</button>${run.unit?`<button class="btn sec" id="b2">Another round</button>`:""}`;
+ const u0=run.unit;$("#b1").onclick=()=>{tab="learn";document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.t==="learn"));const a=u0&&areaOf(u0);a?areaPage(a.id):learn()};
  if(run.unit){const u=run.unit;$("#b2").onclick=()=>startLesson(u)}
 }
 // ---------- flashcards
@@ -395,7 +420,7 @@ function me(){const learned=Object.values(S.box).filter(b=>b.b>=3).length;
  <button class="btn sec" id="ex">Export progress</button><button class="btn sec" id="im">Import progress</button><button class="btn sec" id="rs">Reset everything</button>
  <p class="sub">Audio uses your device's built-in voice. On iPhone: Settings › Accessibility › Spoken Content › Voices › Afrikaans (free download) for best results. Progress is saved on this device only; use Export to back up or move it.</p><textarea id="ta" style="display:none;width:100%;height:120px;margin-top:8px"></textarea>`;
  $("#mt").onclick=()=>{S.mute=!S.mute;save();applyAud();me()};$("#ex").onclick=()=>{const t=$("#ta");t.style.display="block";t.value=JSON.stringify(S);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}};
- $("#im").onclick=()=>{const t=$("#ta");if(t.style.display==="none"||!t.value){t.style.display="block";t.placeholder="Paste exported data, then tap Import again";return}try{S=JSON.parse(t.value);save();hdr();me()}catch(e){alert("Invalid data")}};
+ $("#im").onclick=()=>{const t=$("#ta");if(t.style.display==="none"||!t.value){t.style.display="block";t.placeholder="Paste exported data, then tap Import again";return}try{S=JSON.parse(t.value);step=(S.steps=S.steps||{});save();hdr();me()}catch(e){alert("Invalid data")}};
  $("#rs").onclick=()=>{if(confirm("Delete all progress?")){localStorage.removeItem("praat");location.reload()}}}
 $("#au").onclick=()=>{S.mute=!S.mute;save();applyAud();speechSynthesis&&speechSynthesis.cancel();if(!run||tab!=="learn")render();else render()};applyAud();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("#go").onclick=()=>{$("#splash").classList.add("out");setTimeout(()=>$("#splash").remove(),700)};
