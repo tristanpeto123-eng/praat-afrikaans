@@ -61,6 +61,12 @@ textarea{background:var(--card);color:var(--tx);border:2px solid var(--card2);bo
 #splash img{width:100%;max-width:520px;border-radius:14px;border:8px solid #f6efe4;box-shadow:0 14px 40px #000a;transform:rotate(-1deg);animation:in .9s ease}
 #splash p{max-width:480px;font:italic 19px/1.5 Georgia,"Times New Roman",serif;color:#f6e9d2;margin:26px 0 20px;animation:in 1.4s ease}
 #splash button{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;border-radius:16px;padding:13px 30px;font-size:16px;font-weight:800;color:#1c1100}
+.tree-head{display:flex;justify-content:space-between;align-items:baseline;margin:14px 4px 6px;font-size:12px;letter-spacing:2px;color:var(--mu)}.tree-head b{letter-spacing:0;font-size:13px;color:#cfe6ff}
+.treewrap{border-radius:24px;overflow:hidden;border:1px solid #ffffff1a;background:radial-gradient(60% 40% at 25% 30%,#1e7fa855,transparent),radial-gradient(55% 45% at 80% 70%,#c2551855,transparent),radial-gradient(50% 40% at 40% 90%,#7a2f9255,transparent),#060b18;box-shadow:inset 0 0 60px #000a}
+#tree{display:block;width:100%;height:auto;user-select:none}
+.lb{fill:#fff;font:600 11px -apple-system,system-ui,sans-serif;paint-order:stroke;stroke:#000;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.tw{animation:tw 3.5s ease-in-out infinite}@keyframes tw{50%{opacity:.1}}
+.nd:active circle{opacity:.7}
 </style></head><body>
 <header><b style="display:flex;align-items:center"><svg viewBox="0 0 900 600" width="30" height="20" style="border-radius:3px;vertical-align:-3px;margin-right:6px" aria-label="South African flag"><defs><clipPath id="fc"><rect width="900" height="600"/></clipPath></defs><g clip-path="url(#fc)"><rect width="900" height="300" fill="#E03C31"/><rect y="300" width="900" height="300" fill="#001489"/><path d="M0 0L345 300H900M0 600L345 300" fill="none" stroke="#fff" stroke-width="190" stroke-linejoin="miter"/><path d="M0 0L345 300H900M0 600L345 300" fill="none" stroke="#007749" stroke-width="100" stroke-linejoin="miter"/><path d="M0 0V600L300 300Z" fill="#FFB81C"/><path d="M0 70V530L205 300Z" fill="#000"/></g></svg><span class="lg">Praat</span></b><div class="stats"><span id="st">🔥0</span><span id="xp">⭐0</span><button id="au" title="Audio on/off">🔊</button></div></header>
 <div id="splash"><img src="family.jpg" alt="Family photo"><p>Aan my dierbare ouma, oupa, ma, tannie, oom.<br>Julle is alles vir my; julle sal altyd in my hart wees.</p><button id="go">Gaan voort</button></div>
@@ -101,13 +107,27 @@ const due=()=>ALL.filter(x=>S.box[x.k]&&S.box[x.k].due<=Date.now());
 let tab="learn";
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));render()});
 function render(){({learn,review:()=>startReview(),cards:cardsHome,words,me})[tab]()}
+const POS={greet:[180,585,null],intro:[95,485,"greet"],num:[265,485,"greet"],fam:[50,370,"intro"],food:[150,375,"intro"],col:[235,365,"num"],day:[298,385,"num"],ani:[70,255,"fam"],out:[185,255,"food"],verb:[285,255,"day"],slang:[180,125,"out"]};
+const EXTRA=[["col","out"],["verb","slang"],["food","ani"]];
 function learn(){
- const dailyGoal=20;
- const pc=Math.min(100,S.today.n/dailyGoal*100),hr=new Date().getHours();
- app.innerHTML=`<div class="hero"><div class="ring" style="--p:${pc}"><b>${S.today.n}/${dailyGoal}</b></div><div><h2>${hr<12?"Goeiemore":hr<18?"Goeiemiddag":"Goeienaand"}!</h2><p>${S.today.n>=dailyGoal?"Daily goal reached. Mooi so!":"Do "+(dailyGoal-S.today.n)+" more exercises to hit today's goal."}</p></div></div>`+
- U.map((u,ui)=>{const p=S.done[u.id]||0;return `<div class="unit" style="--h:${(ui*37+20)%360}" data-u="${u.id}"><div class="ic">${u.ic}</div><div style="flex:1"><h3>${u.n}</h3><p>${u.d} · ${u.w.length} items</p><div class="bar"><i style="width:${Math.min(100,p*25)}%"></i></div></div><div class="stars">${p?"★".repeat(Math.min(4,p)):"›"}</div></div>`}).join("")+
- `<p class="sub">Each unit has three steps: learn the words, read a conversation, then practise. Finish practice 4 times to master a unit.</p>`;
- app.querySelectorAll(".unit").forEach(e=>e.onclick=()=>unitPage(e.dataset.u));
+ const dailyGoal=20,pc=Math.min(100,S.today.n/dailyGoal*100),hr=new Date().getHours();
+ const mastered=U.filter(u=>(S.done[u.id]||0)>=4).length;
+ let rnd=7;const rf=()=>(rnd=(rnd*9301+49297)%233280)/233280;
+ let sv=`<svg id="tree" viewBox="0 0 360 660" xmlns="http://www.w3.org/2000/svg"><defs><filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`;
+ for(let i=0;i<110;i++){const x=rf()*360,y=rf()*660,r=rf()*1.1+.2;sv+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(rf()*.6+.15).toFixed(2)}" class="tw" style="animation-delay:${(rf()*4).toFixed(1)}s"/>`}
+ const edges=[];U.forEach(u=>{const f=POS[u.id][2];if(f)edges.push([f,u.id])});EXTRA.forEach(e=>edges.push(e));
+ edges.forEach(([a,b])=>{const A=POS[a],B=POS[b],lit=(S.done[a]||0)>0&&(S.done[b]||0)>0;sv+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#fff" stroke-width="${lit?1.4:.8}" opacity="${lit?.85:.3}"/>`});
+ U.forEach(u=>{const [x,y]=POS[u.id],p=S.done[u.id]||0,m=p>=4,col=m?"#ffd24a":p>0?"#8fd4ff":"#c9d3e6";
+  sv+=`<g class="nd" data-u="${u.id}" style="cursor:pointer">`;
+  if(p>0)sv+=`<circle cx="${x}" cy="${y}" r="${m?13:10}" fill="${col}" opacity=".7" filter="url(#gl)"/>`;
+  sv+=`<circle cx="${x}" cy="${y}" r="26" fill="transparent"/>`;
+  if(p>0){const R=14,C=2*Math.PI*R;sv+=`<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${C*Math.min(1,p/4)} ${C}" transform="rotate(-90 ${x} ${y})" stroke-linecap="round"/>`}
+  sv+=`<circle cx="${x}" cy="${y}" r="${m?7:5}" fill="${col}"/><circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`;
+  sv+=`<text x="${x}" y="${y+30}" text-anchor="middle" class="lb">${esc(u.n)}</text></g>`});
+ sv+=`</svg>`;
+ app.innerHTML=`<div class="hero"><div class="ring" style="--p:${pc}"><b>${S.today.n}/${dailyGoal}</b></div><div><h2>${hr<12?"Goeiemore":hr<18?"Goeiemiddag":"Goeienaand"}!</h2><p>${S.today.n>=dailyGoal?"Daily goal reached. Mooi so!":"Do "+(dailyGoal-S.today.n)+" more exercises to hit today's goal."}</p></div></div>
+ <div class="tree-head"><span>SKILL TREE</span><b>Constellations mastered ${mastered}/${U.length}</b></div><div class="treewrap">${sv}</div><p class="sub" style="text-align:center">Tap a star to begin. Complete practice 4 times to turn a star gold. Start at the bottom and climb.</p>`;
+ app.querySelectorAll(".nd").forEach(e=>e.onclick=()=>unitPage(e.dataset.u));
 }
 // ---------- exercise engine
 function mkQ(item,pool,type){
