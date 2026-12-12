@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-title" content="Praat"><title>Praat – Learn Afrikaans</title>
+<style>
+:root{--bg:#0f1b2d;--card:#18273d;--card2:#21344f;--tx:#eef3fa;--mu:#9db0c9;--ac:#ff9f1c;--ok:#2ec27e;--bad:#e5484d;--bl:#3b9eff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding-bottom:80px}
+.wrap{max-width:560px;margin:0 auto;padding:14px}
+header{position:sticky;top:0;background:var(--bg);z-index:5;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff14}
+header b{font-size:20px;color:var(--ac)} .stats span{margin-left:12px;font-weight:600}.stats button{background:var(--card2);border:0;color:var(--tx);border-radius:10px;padding:4px 10px;margin-left:12px;font-size:16px}body.noaud .spk,body.noaud #sp,body.noaud #pa,body.noaud [data-s],body.noaud .aud{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b1422;display:flex;border-top:1px solid #ffffff14;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mu);padding:12px 0;font-size:13px}
+nav button.on{color:var(--ac);font-weight:700}
+.unit{background:var(--card);border-radius:16px;padding:14px;margin:12px 0;display:flex;gap:12px;align-items:center;cursor:pointer}
+.unit .ic{font-size:30px;width:52px;height:52px;border-radius:14px;background:var(--card2);display:grid;place-items:center}
+.unit h3{margin:0;font-size:17px}.unit p{margin:2px 0 6px;color:var(--mu);font-size:13px}
+.bar{height:6px;background:#ffffff1a;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.btn{background:var(--ac);color:#1a1200;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;width:100%;margin-top:12px}
+.btn.sec{background:var(--card2);color:var(--tx)}.btn:disabled{opacity:.4}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--card2);border-radius:12px;padding:14px;margin:8px 0;font-size:17px}
+.opt.ok{border-color:var(--ok);background:#12392b}.opt.bad{border-color:var(--bad);background:#40191b}
+.q{font-size:22px;font-weight:700;margin:18px 0 8px}.sub{color:var(--mu);font-size:14px}
+input[type=text]{width:100%;padding:14px;border-radius:12px;border:2px solid var(--card2);background:var(--card);color:var(--tx);font-size:18px}
+.prog{height:10px;background:#ffffff1a;border-radius:6px;overflow:hidden;flex:1}.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.top{display:flex;gap:12px;align-items:center}.x{background:none;border:0;color:var(--mu);font-size:24px}
+.fb{margin-top:12px;padding:12px;border-radius:12px;font-weight:600}.fb.ok{background:#12392b;color:#7ff0b8}.fb.bad{background:#40191b;color:#ffb0b3}
+.spk{background:var(--bl);border:0;color:#fff;border-radius:50%;width:56px;height:56px;font-size:24px}
+.card{background:var(--card);border-radius:16px;padding:28px 16px;text-align:center;margin:16px 0;min-height:150px;cursor:pointer}
+.card .w{font-size:30px;font-weight:800}.row{display:flex;gap:10px}.row .btn{margin-top:0}
+.big{font-size:56px;text-align:center}.tbl{width:100%;border-collapse:collapse}.tbl td{padding:9px 6px;border-bottom:1px solid #ffffff12}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair .opt{text-align:center;margin:0;font-size:16px}.pair .opt.sel{border-color:var(--bl)}.pair .opt.gone{visibility:hidden}
+small{color:var(--mu)} a{color:var(--bl)}
+</style></head><body>
+<header><b>🇿🇦 Praat</b><div class="stats"><span id="st">🔥0</span><span id="xp">⭐0</span><button id="au" title="Audio on/off">🔊</button></div></header>
+<div class="wrap" id="app"></div>
+<nav><button data-t="learn" class="on">Learn</button><button data-t="review">Review</button><button data-t="cards">Cards</button><button data-t="words">Words</button><button data-t="me">Me</button></nav>
+<script>
+const U=[
+{id:"greet",ic:"👋",n:"Greetings",d:"Say hello and be polite",w:[["Hallo","Hello"],["Goeiemore","Good morning"],["Goeiemiddag","Good afternoon"],["Goeienaand","Good evening"],["Totsiens","Goodbye"],["Dankie","Thank you"],["Asseblief","Please"],["Jammer","Sorry"],["Ja","Yes"],["Nee","No"],["Hoe gaan dit?","How are you?"],["Goed, dankie","Fine, thank you"]]},
+{id:"intro",ic:"🙋",n:"Introductions",d:"Talk about yourself",w:[["My naam is Tristan","My name is Tristan"],["Wat is jou naam?","What is your name?"],["Aangename kennis","Nice to meet you"],["Ek kom van Wallis","I come from Wales"],["Ek praat ’n bietjie Afrikaans","I speak a little Afrikaans"],["Ek verstaan nie","I don't understand"],["Praat jy Engels?","Do you speak English?"],["Kan jy dit herhaal?","Can you repeat that?"],["Ek is moeg","I am tired"],["Ek is bly","I am happy"]]},
+{id:"num",ic:"🔢",n:"Numbers 1–10",d:"Count in Afrikaans",w:[["een","one"],["twee","two"],["drie","three"],["vier","four"],["vyf","five"],["ses","six"],["sewe","seven"],["agt","eight"],["nege","nine"],["tien","ten"]]},
+{id:"food",ic:"🍞",n:"Food & Drink",d:"Order at a café",w:[["water","water"],["brood","bread"],["melk","milk"],["koffie","coffee"],["tee","tea"],["appel","apple"],["kaas","cheese"],["vleis","meat"],["eier","egg"],["wyn","wine"],["rys","rice"],["Die rekening, asseblief","The bill, please"]]},
+{id:"fam",ic:"👪",n:"Family & People",d:"Who's who",w:[["ma","mum"],["pa","dad"],["broer","brother"],["suster","sister"],["seun","son"],["dogter","daughter"],["oupa","grandfather"],["ouma","grandmother"],["man","man / husband"],["vrou","woman / wife"],["kind","child"],["vriend","friend"]]},
+{id:"col",ic:"🎨",n:"Colours",d:"Rooi, blou, groen",w:[["rooi","red"],["blou","blue"],["groen","green"],["geel","yellow"],["swart","black"],["wit","white"],["oranje","orange"],["pers","purple"],["bruin","brown"],["pienk","pink"]]},
+{id:"ani",ic:"🦁",n:"Animals",d:"Diere",w:[["hond","dog"],["kat","cat"],["perd","horse"],["koei","cow"],["voël","bird"],["vis","fish"],["leeu","lion"],["olifant","elephant"],["skaap","sheep"],["slang","snake"]]},
+{id:"day",ic:"📅",n:"Days of the Week",d:"Weekdae",w:[["Maandag","Monday"],["Dinsdag","Tuesday"],["Woensdag","Wednesday"],["Donderdag","Thursday"],["Vrydag","Friday"],["Saterdag","Saturday"],["Sondag","Sunday"],["vandag","today"],["môre","tomorrow"],["gister","yesterday"]]},
+{id:"out",ic:"🧭",n:"Out & About",d:"Getting around",w:[["Waar is die toilet?","Where is the toilet?"],["Hoeveel kos dit?","How much does it cost?"],["huis","house"],["skool","school"],["winkel","shop"],["strand","beach"],["stasie","station"],["Ek wil koffie hê","I want coffee"],["Ek hou van koffie","I like coffee"],["Ek is verlore","I am lost"]]},
+{id:"verb",ic:"🏃",n:"Common Verbs",d:"Doing words",w:[["eet","eat"],["drink","drink"],["loop","walk"],["slaap","sleep"],["lees","read"],["skryf","write"],["werk","work"],["praat","speak"],["kyk","look / watch"],["leer","learn"]]},
+{id:"slang",ic:"🔥",n:"Local Flavour",d:"Sounding like a local",w:[["lekker","nice / tasty"],["braai","barbecue"],["boet","bro"],["nou-nou","in a little while"],["eina","ouch"],["baie","very / many"],["Baie dankie","Thank you very much"],["Plesier","You're welcome"]]}
+];
+const ALL=[];U.forEach(u=>u.w.forEach(([a,e])=>ALL.push({k:u.id+"|"+a,a,e,u:u.id})));
+const byK=Object.fromEntries(ALL.map(x=>[x.k,x]));
+let S=JSON.parse(localStorage.getItem("praat")||"null")||{xp:0,streak:0,last:"",done:{},box:{},today:{d:"",n:0}};
+const applyAud=()=>{document.body.classList.toggle("noaud",!!S.mute);const b=document.querySelector("#au");if(b)b.textContent=S.mute?"🔇":"🔊"};
+const save=()=>localStorage.setItem("praat",JSON.stringify(S));
+const $=s=>document.querySelector(s),app=$("#app");
+const day=()=>new Date().toISOString().slice(0,10);
+function touch(){const d=day();if(S.last!==d){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.last===y?S.streak+1:1;S.last=d}if(S.today.d!==d)S.today={d,n:0};save();hdr()}
+function hdr(){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);const live=S.last===day()||S.last===y;$("#st").textContent="🔥"+(live?S.streak:0);$("#xp").textContent="⭐"+S.xp}
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function speak(t){if(S.mute)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices();const f=v.find(x=>/^af/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang));if(f){u.voice=f;u.lang=f.lang}else u.lang="af-ZA";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
+// spaced repetition: box 0..5, due in days
+const GAP=[0,1,2,4,8,16];
+function grade(k,ok){const b=S.box[k]||{b:0,due:0};b.b=ok?Math.min(5,b.b+1):0;b.due=Date.now()+GAP[b.b]*864e5;if(!ok)b.due=Date.now();S.box[k]=b}
+const due=()=>ALL.filter(x=>S.box[x.k]&&S.box[x.k].due<=Date.now());
+let tab="learn";
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));render()});
+function render(){({learn,review:()=>startReview(),cards:cardsHome,words,me})[tab]()}
+function learn(){
+ const dailyGoal=20;
+ app.innerHTML=`<p class="sub">Today: ${S.today.n}/${dailyGoal} exercises ${S.today.n>=dailyGoal?"✅":""}</p><div class="bar"><i style="width:${Math.min(100,S.today.n/dailyGoal*100)}%"></i></div>`+
+ U.map(u=>{const p=S.done[u.id]||0;return `<div class="unit" data-u="${u.id}"><div class="ic">${u.ic}</div><div style="flex:1"><h3>${u.n}</h3><p>${u.d} · ${u.w.length} items</p><div class="bar"><i style="width:${Math.min(100,p*25)}%"></i></div></div><div>${"★".repeat(Math.min(4,p))}</div></div>`}).join("")+
+ `<p class="sub">Each unit has three steps: learn the words, read a conversation, then practise. Finish practice 4 times to master a unit.</p>`;
+ app.querySelectorAll(".unit").forEach(e=>e.onclick=()=>unitPage(e.dataset.u));
+}
+// ---------- exercise engine
+function mkQ(item,pool,type){
+ if(S.mute){if(type==="listen")type="af2en";if(type==="dict")type="type"}
+ const others=sh(pool.filter(x=>x.k!==item.k));
+ if(type==="af2en")return{t:"mc",item,p:item.a,sp:item.a,opts:sh([item.e,...others.slice(0,3).map(x=>x.e)]),ans:item.e};
+ if(type==="en2af")return{t:"mc",item,p:item.e,opts:sh([item.a,...others.slice(0,3).map(x=>x.a)]),ans:item.a};
+ if(type==="listen")return{t:"mc",item,p:"🔊 What do you hear?",listen:item.a,opts:sh([item.e,...others.slice(0,3).map(x=>x.e)]),ans:item.e};
+ if(type==="type")return{t:"type",item,p:item.e,ans:item.a};
+ if(type==="dict")return{t:"type",item,p:"🔊 Type what you hear",listen:item.a,ans:item.a};
+}
+function buildLesson(items,pool,n=10){
+ const q=[];const types=["af2en","en2af","listen","type","af2en","en2af","dict","type"];
+ const it=sh(items);let i=0;
+ while(q.length<n){q.push(mkQ(it[i%it.length],pool,types[q.length%types.length]));i++}
+ // matching round up front if enough items
+ return q;
+}
+
+const D={
+greet:{tip:"In Afrikaans, 'g' is a throaty 'ch' like Scottish 'loch', and 'oe' sounds like 'oo'. So Goeiemore sounds like 'KHOO-yuh-MOH-ruh'. Use jy for 'you' with friends and u to be formal.",dlg:[["Anna","Goeiemore!","Good morning!"],["Pieter","Goeiemore! Hoe gaan dit?","Good morning! How are you?"],["Anna","Goed, dankie. En met jou?","Fine, thank you. And you?"],["Pieter","Ook goed, dankie.","Also fine, thanks."],["Anna","Totsiens!","Goodbye!"],["Pieter","Totsiens!","Goodbye!"]]},
+intro:{tip:"Afrikaans verbs do not change with the person: ek is (I am), jy is (you are), hy is (he is). That makes it much easier than English or French. ’n means 'a/an' and is said like a short 'uh'.",dlg:[["Anna","Hallo! Wat is jou naam?","Hello! What is your name?"],["Tristan","My naam is Tristan. En joune?","My name is Tristan. And yours?"],["Anna","Ek is Anna. Aangename kennis!","I am Anna. Nice to meet you!"],["Tristan","Aangename kennis. Ek kom van Wallis.","Nice to meet you. I come from Wales."],["Anna","Praat jy Afrikaans?","Do you speak Afrikaans?"],["Tristan","Ek praat ’n bietjie Afrikaans.","I speak a little Afrikaans."]]},
+num:{tip:"'agt' is said with the throaty g, like 'acht'. 'twee' sounds like 'tweeuh'. Plurals usually add -e or -s: appel becomes appels.",dlg:[["Winkelier","Hoeveel appels wil jy hê?","How many apples do you want?"],["Kliënt","Ek wil vyf appels hê, asseblief.","I want five apples, please."],["Winkelier","Vyf. Hier is jy.","Five. Here you go."],["Kliënt","Dankie!","Thank you!"]]},
+food:{tip:"With 'wil' (want), the second verb goes to the end: Ek wil koffie hê = I want coffee (literally 'I want coffee have'). In a main clause the verb is always the second idea in the sentence.",dlg:[["Kelner","Goeiemiddag. Wat wil jy drink?","Good afternoon. What would you like to drink?"],["Kliënt","Ek wil koffie hê, asseblief.","I want coffee, please."],["Kelner","Met melk?","With milk?"],["Kliënt","Ja, asseblief.","Yes, please."],["Kelner","Nog iets?","Anything else?"],["Kliënt","Nee, dankie. Die rekening, asseblief.","No, thank you. The bill, please."]]},
+fam:{tip:"hy = he, sy = she, my = my, jou = your. Note 'ma' and 'pa' are said with a short, open 'a'. Add -s or -e for plurals: broers, susters.",dlg:[["Anna","Wie is dit?","Who is this?"],["Pieter","Dit is my suster, Lisa.","This is my sister, Lisa."],["Anna","En wie is dit?","And who is this?"],["Pieter","Dit is my oupa en my ouma.","This is my grandfather and my grandmother."],["Anna","Aangename kennis!","Nice to meet you!"]]},
+col:{tip:"Colours go before the noun: ’n rooi appel = a red apple, ’n groen hond = a green dog. 'oe' sounds like 'oo', so 'groen' sounds like 'khroon'. Listen and copy the sounds.",dlg:[["Anna","Watter kleur is jou hond?","What colour is your dog?"],["Pieter","My hond is bruin en wit.","My dog is brown and white."],["Anna","Ek hou van bruin honde.","I like brown dogs."],["Pieter","Dankie!","Thank you!"]]},
+ani:{tip:"'het' means 'have' for every person: ek het, jy het, hy het. Plurals add -e, -s or double the last letter: hond becomes honde, kat becomes katte, perd becomes perde.",dlg:[["Anna","Het jy ’n troeteldier?","Do you have a pet?"],["Pieter","Ja, ek het ’n kat.","Yes, I have a cat."],["Anna","Wat is haar naam?","What is her name?"],["Pieter","Haar naam is Mielie.","Her name is Mielie."]]},
+day:{tip:"Days are written with a capital letter. 'Vandag' = today, 'môre' = tomorrow, 'gister' = yesterday. The negative uses 'nie' at the end of the sentence: Ek werk nie = I am not working.",dlg:[["Anna","Watter dag is dit vandag?","What day is it today?"],["Pieter","Vandag is Saterdag.","Today is Saturday."],["Anna","En môre?","And tomorrow?"],["Pieter","Môre is Sondag. Ek werk nie.","Tomorrow is Sunday. I am not working."]]},
+out:{tip:"'Verskoon my' means 'excuse me'. 'daar' = there, 'hier' = here, 'naby' = near. Questions starting with a question word (Waar, Wat, Hoeveel) follow the word order: question word, verb, subject.",dlg:[["Toeris","Verskoon my, waar is die stasie?","Excuse me, where is the station?"],["Plaaslike","Dit is daar, naby die winkel.","It is there, near the shop."],["Toeris","Baie dankie!","Thank you very much!"],["Plaaslike","Plesier!","You're welcome!"]]},
+verb:{tip:"Verbs have one present-tense form: ek lees, jy lees, hy lees, ons lees. No conjugation tables to memorise. For the past tense you usually put 'het' before the verb with 'ge-' on it, but we'll cover that later.",dlg:[["Anna","Wat doen jy?","What are you doing?"],["Pieter","Ek lees ’n boek. En jy?","I am reading a book. And you?"],["Anna","Ek drink koffie en ek werk.","I am drinking coffee and I am working."]]},
+slang:{tip:"'lekker' is the most useful word in South Africa: it can mean nice, tasty, great or cool. A 'braai' is a barbecue and a social event. 'Boet' is a friendly word for 'brother' or 'mate'. 'Nou-nou' means soon, not right now.",dlg:[["Pieter","Kom ons braai Saterdag!","Let's braai on Saturday!"],["Anna","Lekker, boet! Baie dankie.","Great, mate! Thank you very much."],["Pieter","Plesier! Ek sien jou nou-nou.","You're welcome! See you shortly."]]}
+};
+let step={};
+function unitPage(id){
+ const u=U.find(x=>x.id===id),d=D[id],s=step[id]||{};
+ app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><h3 style="margin:0">${u.ic} ${u.n}</h3></div><p class="sub">Work through the steps in order: learn the words, read the conversation, then practise.</p>
+ <div class="unit" id="s1"><div class="ic">1</div><div style="flex:1"><h3>Learn the words</h3><p>${u.w.length} items with sound and a tip</p></div><div>${s.a?"✅":"▶"}</div></div>
+ <div class="unit" id="s2"><div class="ic">2</div><div style="flex:1"><h3>Conversation</h3><p>Read, listen, then reply</p></div><div>${s.b?"✅":"▶"}</div></div>
+ <div class="unit" id="s3"><div class="ic">3</div><div style="flex:1"><h3>Practice</h3><p>10 exercises · earn stars</p></div><div>${"★".repeat(Math.min(4,S.done[id]||0))||"▶"}</div></div>`;
+ $("#bk").onclick=learn;$("#s1").onclick=()=>teach(id);$("#s2").onclick=()=>convo(id);$("#s3").onclick=()=>startLesson(id);
+}
+function teach(id){
+ const u=U.find(x=>x.id===id),items=u.w;let i=-1;
+ const draw=()=>{
+  if(i<0){app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><div class="prog"><i style="width:0%"></i></div></div><div class="card" style="text-align:left;cursor:default"><h3 style="margin-top:0">${u.ic} ${u.n}: before you start</h3><p>${esc(D[id].tip)}</p></div><button class="btn" id="nx">Show me the words</button>`;
+   $("#bk").onclick=()=>unitPage(id);$("#nx").onclick=()=>{i=0;draw()};return}
+  if(i>=items.length){step[id]={...(step[id]||{}),a:1};S.xp+=5;save();hdr();unitPage(id);return}
+  const [a,e]=items[i];
+  app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><div class="prog"><i style="width:${(i+1)/items.length*100}%"></i></div></div><div class="card" id="cd"><div class="w">${esc(a)}</div><p style="font-size:20px;margin:14px 0 0">${esc(e)}</p><p class="sub"><span class="aud">tap the card to hear it</span></p></div><div class="row"><button class="btn sec" id="pv">Back</button><button class="btn" id="nx">${i==items.length-1?"Finish":"Next"}</button></div>`;
+  speak(a);$("#cd").onclick=()=>speak(a);$("#bk").onclick=()=>unitPage(id);$("#pv").onclick=()=>{i--;draw()};$("#nx").onclick=()=>{i++;draw()}};
+ draw()}
+function convo(id){
+ const u=U.find(x=>x.id===id),L=D[id].dlg;let mode="read",showEn=true;
+ const read=()=>{app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><h3 style="margin:0">${u.ic} Conversation</h3></div><p class="sub">Tap a line to hear it.</p>`+
+  L.map((l,i)=>`<div class="card" style="text-align:left;min-height:0;padding:12px;margin:8px 0" data-i="${i}"><small>${esc(l[0])}</small><div style="font-size:19px;font-weight:700">${esc(l[1])}</div>${showEn?`<div class="sub">${esc(l[2])}</div>`:""}</div>`).join("")+
+  `<div class="row" style="margin-top:12px"><button class="btn sec" id="te">${showEn?"Hide":"Show"} English</button><button class="btn sec" id="pa">Play all</button></div><button class="btn" id="go">Now you reply</button>`;
+  app.querySelectorAll("[data-i]").forEach(c=>c.onclick=()=>speak(L[c.dataset.i][1]));
+  $("#bk").onclick=()=>unitPage(id);$("#te").onclick=()=>{showEn=!showEn;read()};
+  $("#pa").onclick=()=>{speechSynthesis.cancel();L.forEach(l=>{const t=new SpeechSynthesisUtterance(l[1]);const v=speechSynthesis.getVoices();const f=v.find(x=>/^af/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang));if(f){t.voice=f;t.lang=f.lang}else t.lang="af-ZA";t.rate=.85;speechSynthesis.speak(t)})};
+  $("#go").onclick=role};
+ const role=()=>{
+  const me=L[1][0]==L[0][0]?L[0][0]:L[1][0];const idx=L.map((l,i)=>i).filter(i=>L[i][0]===me&&i>0);
+  const poolAll=[].concat(...Object.values(D).map(x=>x.dlg));let k=0,wrong=0;
+  const turn=()=>{
+   if(k>=idx.length){step[id]={...(step[id]||{}),b:1};S.xp+=10;save();hdr();app.innerHTML=`<div class="big">💬</div><h2 style="text-align:center">Gesprek klaar!</h2><p class="sub" style="text-align:center">${wrong} mistake${wrong==1?"":"s"}</p><button class="btn" id="b">Continue</button>`;$("#b").onclick=()=>unitPage(id);return}
+   const i=idx[k],ans=L[i][1];
+   const ds=sh(poolAll.filter(x=>x[0]!==undefined&&x[1]!==ans&&x[1].length<45)).slice(0,2).map(x=>x[1]);
+   const opts=sh([ans,...ds]);
+   let h=`<div class="top"><button class="x" id="bk">←</button><div class="prog"><i style="width:${k/idx.length*100}%"></i></div></div><p class="sub">You are ${esc(me)}. Pick the best reply.</p>`;
+   for(let j=Math.max(0,i-1);j<i;j++)h+=`<div class="card" style="text-align:left;min-height:0;padding:12px"><small>${esc(L[j][0])}</small><div style="font-size:19px;font-weight:700">${esc(L[j][1])}</div><div class="sub">${esc(L[j][2])}</div></div>`;
+   h+=`<p class="sub">Your reply means: <b>${esc(L[i][2])}</b></p>`+opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")+`<div id="fb"></div>`;
+   app.innerHTML=h;speak(L[i-1][1]);$("#bk").onclick=()=>unitPage(id);
+   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const ok=b.dataset.o===ans;app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.o===ans)x.classList.add("ok")});if(!ok){b.classList.add("bad");wrong++}else S.xp+=5;save();hdr();speak(ans);
+    $("#fb").innerHTML=`<button class="btn" id="n">Continue</button>`;$("#n").onclick=()=>{k++;turn()}})};
+  turn()};
+ read()}
+
+let run=null;
+function startLesson(id){const u=U.find(x=>x.id===id);const items=ALL.filter(x=>x.u===id);
+ run={q:buildLesson(items,items.length>=4?items:ALL),i:0,wrong:0,unit:id,total:10,redo:[]};ex()}
+function startReview(){const d=due();
+ if(!d.length){app.innerHTML=`<div class="big">🎉</div><h2 style="text-align:center">Nothing due</h2><p class="sub" style="text-align:center">Reviews appear after you finish lessons. Items you get wrong come back straight away; ones you get right return after 1, 2, 4, 8 and 16 days.</p>`;return}
+ const s=sh(d).slice(0,12);run={q:s.map((x,i)=>mkQ(x,ALL.filter(y=>y.u===x.u).length>=4?ALL.filter(y=>y.u===x.u):ALL,["af2en","type","listen","en2af"][i%4])),i:0,wrong:0,unit:null,redo:[]};ex()}
+function ex(){
+ if(run.i>=run.q.length){return finish()}
+ const q=run.q[run.i];const pct=run.i/run.q.length*100;
+ let h=`<div class="top"><button class="x" id="qx">✕</button><div class="prog"><i style="width:${pct}%"></i></div></div><div class="q">${esc(q.p)}</div>`;
+ if(q.listen)h+=`<button class="spk" id="sp">🔊</button>`;else if(q.sp)h+=`<button class="spk" id="sp">🔊</button>`;
+ if(q.t==="mc")h+=q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("");
+ else h+=`<p class="sub">Type it in Afrikaans (accents optional)</p><input type="text" id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" id="ck">Check</button>`;
+ h+=`<div id="fb"></div>`;app.innerHTML=h;
+ $("#qx").onclick=()=>{if(confirm("Quit this lesson?"))render()};
+ const say=q.listen||(q.sp===1?null:q.sp);
+ if($("#sp")){$("#sp").onclick=()=>speak(q.listen||q.item.a);if(q.listen||q.sp===q.item.a)setTimeout(()=>speak(q.listen||q.item.a),250)}
+ if(q.t==="mc")app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.dataset.o===q.ans,b));
+ else{const inp=$("#in");inp.focus();const go=()=>answer(norm(inp.value)===norm(q.ans),null,inp.value);$("#ck").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()}}
+}
+function answer(ok,btn,typed){
+ const q=run.q[run.i];touch();S.today.n++;
+ if(q.t==="mc"){app.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.o===q.ans)b.classList.add("ok")});if(!ok&&btn)btn.classList.add("bad")}
+ else{$("#in").disabled=true}
+ grade(q.item.k,ok);
+ if(ok){S.xp+=10}else{run.wrong++;run.q.push(q)}
+ save();hdr();speak(q.item.a);
+ $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?"Reg! Correct ✓":"Not quite"}<br><span style="font-weight:400">${esc(q.item.a)} = ${esc(q.item.e)}</span></div><button class="btn" id="nx">Continue</button>`;
+ if($("#ck"))$("#ck").style.display="none";
+ $("#nx").onclick=()=>{run.i++;ex()};$("#nx").focus();
+}
+function finish(){
+ let msg="";if(run.unit){S.done[run.unit]=(S.done[run.unit]||0)+1;S.xp+=20}save();hdr();
+ app.innerHTML=`<div class="big">🏆</div><h2 style="text-align:center">Klaar! Well done</h2><p class="sub" style="text-align:center">${run.wrong} mistake${run.wrong==1?"":"s"} · +${run.unit?20:0} bonus XP</p><button class="btn" id="b1">Back to lessons</button>${run.unit?`<button class="btn sec" id="b2">Another round</button>`:""}`;
+ $("#b1").onclick=()=>{tab="learn";document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.t==="learn"));learn()};
+ if(run.unit){const u=run.unit;$("#b2").onclick=()=>startLesson(u)}
+}
+// ---------- flashcards
+function cardsHome(){app.innerHTML=`<h3>Flashcards</h3><p class="sub">Tap a card to flip. Choose a set.</p>`+U.map(u=>`<button class="opt" data-u="${u.id}">${u.ic} ${u.n}</button>`).join("")+`<button class="opt" data-u="all">🔀 Everything</button>`;
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>cards(b.dataset.u))}
+function cards(id){const d=sh(id==="all"?ALL:ALL.filter(x=>x.u===id));let i=0,flip=false,rev=false;
+ const draw=()=>{if(i>=d.length){cardsHome();return}const c=d[i];app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><div class="prog"><i style="width:${i/d.length*100}%"></i></div></div><div class="card" id="cd"><div class="w">${esc(flip?(rev?c.a:c.e):(rev?c.e:c.a))}</div><p class="sub">${flip?"":"tap to flip"}</p></div><div class="row"><button class="btn sec" id="sp">🔊 Hear</button><button class="btn sec" id="rv">${rev?"EN→AF":"AF→EN"}</button></div><div class="row" style="margin-top:10px"><button class="btn sec" id="no">Again</button><button class="btn" id="yes">Got it</button></div>`;
+  $("#bk").onclick=cardsHome;$("#cd").onclick=()=>{flip=!flip;if(flip||!rev)speak(c.a);draw()};$("#sp").onclick=()=>speak(c.a);$("#rv").onclick=()=>{rev=!rev;flip=false;draw()};
+  $("#no").onclick=()=>{grade(c.k,false);save();d.push(c);i++;flip=false;draw()};$("#yes").onclick=()=>{grade(c.k,true);save();i++;flip=false;draw()}};draw()}
+// ---------- word list
+function words(){app.innerHTML=`<input type="text" id="f" placeholder="Search Afrikaans or English…">`+`<div id="wl"></div>`;
+ const list=q=>{q=norm(q);$("#wl").innerHTML=U.map(u=>{const r=u.w.filter(([a,e])=>!q||norm(a).includes(q)||norm(e).includes(q));return r.length?`<h4>${u.ic} ${u.n}</h4><table class="tbl">${r.map(([a,e])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(e)}</td><td><a href="#" data-s="${esc(a)}">🔊</a></td></tr>`).join("")}</table>`:""}).join("");
+  app.querySelectorAll("[data-s]").forEach(a=>a.onclick=e=>{e.preventDefault();speak(a.dataset.s)})};
+ list("");$("#f").oninput=e=>list(e.target.value)}
+// ---------- me
+function me(){const learned=Object.values(S.box).filter(b=>b.b>=3).length;
+ app.innerHTML=`<h3>Your progress</h3><button class="btn sec" id="mt" style="margin-top:0;margin-bottom:12px">Audio: ${S.mute?"OFF (no listening tasks)":"ON"} · tap to switch</button><table class="tbl"><tr><td>Streak</td><td>${S.streak} days</td></tr><tr><td>XP</td><td>${S.xp}</td></tr><tr><td>Items seen</td><td>${Object.keys(S.box).length}/${ALL.length}</td></tr><tr><td>Well known</td><td>${learned}</td></tr><tr><td>Due for review</td><td>${due().length}</td></tr></table>
+ <button class="btn sec" id="ex">Export progress</button><button class="btn sec" id="im">Import progress</button><button class="btn sec" id="rs">Reset everything</button>
+ <p class="sub">Audio uses your device's built-in voice. On iPhone: Settings › Accessibility › Spoken Content › Voices › Afrikaans (free download) for best results. Progress is saved on this device only; use Export to back up or move it.</p><textarea id="ta" style="display:none;width:100%;height:120px;margin-top:8px"></textarea>`;
+ $("#mt").onclick=()=>{S.mute=!S.mute;save();applyAud();me()};$("#ex").onclick=()=>{const t=$("#ta");t.style.display="block";t.value=JSON.stringify(S);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}};
+ $("#im").onclick=()=>{const t=$("#ta");if(t.style.display==="none"||!t.value){t.style.display="block";t.placeholder="Paste exported data, then tap Import again";return}try{S=JSON.parse(t.value);save();hdr();me()}catch(e){alert("Invalid data")}};
+ $("#rs").onclick=()=>{if(confirm("Delete all progress?")){localStorage.removeItem("praat");location.reload()}}}
+$("#au").onclick=()=>{S.mute=!S.mute;save();applyAud();speechSynthesis&&speechSynthesis.cancel();if(!run||tab!=="learn")render();else render()};applyAud();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+hdr();render();
+</script></body></html>
