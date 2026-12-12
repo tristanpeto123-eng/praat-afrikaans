@@ -110,16 +110,20 @@ let tab="learn";
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));render()});
 function render(){({learn,review:()=>startReview(),cards:cardsHome,words,me})[tab]()}
 const POS={greet:[180,585,null],intro:[95,485,"greet"],num:[265,485,"greet"],fam:[50,370,"intro"],food:[150,375,"intro"],col:[235,365,"num"],day:[298,385,"num"],ani:[70,255,"fam"],out:[185,255,"food"],verb:[285,255,"day"],slang:[180,125,"out"]};
-const EXTRA=[["col","out"],["verb","slang"],["food","ani"]];
+const YO=380;Object.values(POS).forEach(v=>v[1]+=YO);
+const GPOS={g1:[180,420,"slang"],g2:[80,330,"g1"],g3:[270,330,"g1"],g4:[50,220,"g2"],g5:[180,230,"g2"],g6:[310,220,"g3"],g7:[180,95,"g5"]};
+const EXTRA=[["col","out"],["verb","slang"],["food","ani"],["g3","g5"],["g4","g7"],["g6","g7"]];
 function learn(){
  const dailyGoal=20,pc=Math.min(100,S.today.n/dailyGoal*100),hr=new Date().getHours();
- const mastered=U.filter(u=>(S.done[u.id]||0)>=4).length;
+ const ALLU=[...U,...GU],mastered=ALLU.filter(u=>(S.done[u.id]||0)>=4).length;
+ const PP={...POS,...GPOS};
  let rnd=7;const rf=()=>(rnd=(rnd*9301+49297)%233280)/233280;
- let sv=`<svg id="tree" viewBox="0 0 360 660" xmlns="http://www.w3.org/2000/svg"><defs><filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`;
- for(let i=0;i<110;i++){const x=rf()*360,y=rf()*660,r=rf()*1.1+.2;sv+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(rf()*.6+.15).toFixed(2)}" class="tw" style="animation-delay:${(rf()*4).toFixed(1)}s"/>`}
- const edges=[];U.forEach(u=>{const f=POS[u.id][2];if(f)edges.push([f,u.id])});EXTRA.forEach(e=>edges.push(e));
- edges.forEach(([a,b])=>{const A=POS[a],B=POS[b],lit=(S.done[a]||0)>0&&(S.done[b]||0)>0;sv+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#fff" stroke-width="${lit?1.4:.8}" opacity="${lit?.85:.3}"/>`});
- U.forEach(u=>{const [x,y]=POS[u.id],p=S.done[u.id]||0,m=p>=4,col=m?"#ffd24a":p>0?"#8fd4ff":"#c9d3e6";
+ let sv=`<svg id="tree" viewBox="0 0 360 1030" xmlns="http://www.w3.org/2000/svg"><defs><filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`;
+ for(let i=0;i<170;i++){const x=rf()*360,y=rf()*1030,r=rf()*1.1+.2;sv+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(rf()*.6+.15).toFixed(2)}" class="tw" style="animation-delay:${(rf()*4).toFixed(1)}s"/>`}
+ sv+=`<text x="180" y="40" text-anchor="middle" class="lb" style="font-size:12px;fill:#d7b8ff">GRAMMAR</text>`;
+ const edges=[];ALLU.forEach(u=>{const f=PP[u.id][2];if(f)edges.push([f,u.id])});EXTRA.forEach(e=>edges.push(e));
+ edges.forEach(([a,b])=>{const A=PP[a],B=PP[b],lit=(S.done[a]||0)>0&&(S.done[b]||0)>0;sv+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${a[0]==="g"||b[0]==="g"?"#d7b8ff":"#fff"}" stroke-width="${lit?1.4:.8}" opacity="${lit?.85:.3}"/>`});
+ ALLU.forEach(u=>{const [x,y]=PP[u.id],p=S.done[u.id]||0,m=p>=4,g=u.id[0]==="g"&&/^g\d$/.test(u.id),col=m?"#ffd24a":p>0?(g?"#d7a8ff":"#8fd4ff"):(g?"#cdb8e8":"#c9d3e6");
   sv+=`<g class="nd" data-u="${u.id}" style="cursor:pointer">`;
   if(p>0)sv+=`<circle cx="${x}" cy="${y}" r="${m?13:10}" fill="${col}" opacity=".7" filter="url(#gl)"/>`;
   sv+=`<circle cx="${x}" cy="${y}" r="26" fill="transparent"/>`;
@@ -128,8 +132,9 @@ function learn(){
   sv+=`<text x="${x}" y="${y+30}" text-anchor="middle" class="lb">${esc(u.n)}</text></g>`});
  sv+=`</svg>`;
  app.innerHTML=`<div class="hero"><div class="ring" style="--p:${pc}"><b>${S.today.n}/${dailyGoal}</b></div><div><h2>${hr<12?"Goeiemore":hr<18?"Goeiemiddag":"Goeienaand"}!</h2><p>${S.today.n>=dailyGoal?"Daily goal reached. Mooi so!":"Do "+(dailyGoal-S.today.n)+" more exercises to hit today's goal."}</p></div></div>
- <div class="tree-head"><span>SKILL TREE</span><b>Constellations mastered ${mastered}/${U.length}</b></div><div class="treewrap">${sv}</div><p class="sub" style="text-align:center">Tap a star to begin. Complete practice 4 times to turn a star gold. Start at the bottom and climb.</p>`;
+ <div class="tree-head"><span>SKILL TREE</span><b>Constellations mastered ${mastered}/${ALLU.length}</b></div><div class="treewrap">${sv}</div><p class="sub" style="text-align:center">Tap a star to begin. Start at the bottom with words, then climb to the purple grammar stars. Complete practice 4 times to turn a star gold.</p>`;
  app.querySelectorAll(".nd").forEach(e=>e.onclick=()=>unitPage(e.dataset.u));
+ const tw=app.querySelector(".treewrap");
 }
 // ---------- exercise engine
 function mkQ(item,pool,type){
@@ -206,7 +211,88 @@ slang:{g:"'Ja-nee' is a classic South African phrase that means 'yes, indeed'. '
 Object.keys(EX2).forEach(k=>{D[k].g=EX2[k].g;D[k].dlg2=EX2[k].d2});
 function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?0:j}for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
 let step={};
+const GU=[
+{id:"g1",n:"Verb Second",ic:"🔀"},{id:"g2",n:"Questions",ic:"❓"},{id:"g3",n:"Negation (nie)",ic:"🚫"},{id:"g4",n:"Past Tense",ic:"⏪"},{id:"g5",n:"Modal Verbs",ic:"🧩"},{id:"g6",n:"Linking Clauses",ic:"🔗"},{id:"g7",n:"Polite or Casual",ic:"🎩"}];
+GU[0].d="Why word order flips after time words";GU[1].d="Verb first, then subject";GU[2].d="The double nie";GU[3].d="het + ge-";GU[4].d="kan, moet, wil, sal";GU[5].d="want, omdat, dat";GU[6].d="jy or u, and polite requests";
+const GM={
+g1:{pages:[
+["The verb comes second","In an Afrikaans main clause the verb is always the second idea. Often that looks just like English.",[["Ek drink koffie.","I drink coffee."],["Sy lees ’n boek.","She reads a book."]]],
+["Start with time: flip the subject","If you start with a time word such as vandag, môre, nou or gister, the verb still has to be second, so the subject drops behind it. English says 'Today I work'. Afrikaans says 'Vandag werk ek', which is word for word 'Today work I'.",[["Vandag werk ek.","Today I work."],["Môre eet ons brood.","Tomorrow we eat bread."],["Nou drink sy koffie.","Now she drinks coffee."]],[["Vandag ek werk.","The verb must come before the subject."]]]],
+build:[["Vandag werk ek.","Today I work."],["Môre drink hy koffie.","Tomorrow he drinks coffee."],["Nou eet ons brood.","Now we eat bread."],["Saterdag braai ons.","On Saturday we braai."]],
+order:[["Môre werk ek.",["Môre ek werk.","Ek môre werk."],"Tomorrow I work.","After the time word 'môre' the verb 'werk' stays second."],["Vandag eet sy brood.",["Vandag sy eet brood.","Vandag brood eet sy."],"Today she eats bread.","The verb 'eet' must be the second idea, so it comes straight after 'Vandag'."],["Nou drink ons water.",["Nou ons drink water.","Ons nou drink water."],"Now we drink water.","Start with 'Nou', then the verb, then the subject."],["Saterdag braai ons.",["Saterdag ons braai.","Ons Saterdag braai."],"On Saturday we braai.","Time word first means verb next, then subject."]],
+dlg:[["Anna","Wat doen jy vandag?","What are you doing today?"],["Pieter","Vandag werk ek. Môre slaap ek lank.","Today I work. Tomorrow I sleep long."],["Anna","Lekker! Saterdag braai ons.","Nice! On Saturday we braai."],["Pieter","Dan kom ek!","Then I'll come!"]]},
+g2:{pages:[
+["Yes or no questions","To ask a yes or no question, put the verb first and the subject after it. A statement becomes a question just by swapping them.",[["Jy praat Afrikaans.","You speak Afrikaans."],["Praat jy Afrikaans?","Do you speak Afrikaans?"],["Het jy ’n hond?","Do you have a dog?"]]],
+["Question words","Put the question word first, then the verb, then the subject. Useful ones are wat (what), waar (where), wie (who), wanneer (when), hoe (how), hoekom (why) and hoeveel (how many or much).",[["Waar woon jy?","Where do you live?"],["Wat drink jy?","What do you drink?"],["Wanneer werk hy?","When does he work?"]],[["Waar jy woon?","This is a different kind of sentence. For a question the verb comes before the subject."]]]],
+build:[["Praat jy Afrikaans?","Do you speak Afrikaans?"],["Waar woon jy?","Where do you live?"],["Wat drink jy?","What do you drink?"],["Wanneer werk hy?","When does he work?"]],
+order:[["Waar woon jy?",["Waar jy woon?","Jy waar woon?"],"Where do you live?","Question word, then verb, then subject."],["Wat drink jy?",["Wat jy drink?","Drink wat jy?"],"What do you drink?","Question word, verb, subject."],["Het jy ’n kat?",["Het ’n kat jy?","Jy ’n kat het?"],"Do you have a cat?","Yes or no questions begin with the verb."],["Praat jy Engels?",["Praat Engels jy?","Jy Engels praat?"],"Do you speak English?","Verb first, then the subject, then the rest."],["Wanneer werk hy?",["Wanneer hy werk?","Hy wanneer werk?"],"When does he work?","Wanneer, then verb, then subject."]],
+dlg:[["Anna","Waar woon jy?","Where do you live?"],["Pieter","Ek woon in Wallis. En jy?","I live in Wales. And you?"],["Anna","Ek woon in Kaapstad. Praat jy Afrikaans?","I live in Cape Town. Do you speak Afrikaans?"],["Pieter","Ja, ’n bietjie.","Yes, a little."]]},
+g3:{pages:[
+["One nie for short sentences","To make a short sentence negative put nie at the end.",[["Ek werk nie.","I do not work."],["Hy slaap nie.","He does not sleep."],["Ek verstaan nie.","I do not understand."]]],
+["The double nie","When the sentence has more after the verb, such as an object, you put nie after the verb and a second nie at the very end. The second nie closes the sentence.",[["Ek eet nie vleis nie.","I do not eat meat."],["Ek het nie ’n hond nie.","I do not have a dog."],["Ek hou nie van koffie nie.","I do not like coffee."]],[["Ek eet nie vleis.","It needs the closing nie: Ek eet nie vleis nie."]]]],
+build:[["Ek werk nie.","I do not work."],["Ek eet nie vleis nie.","I do not eat meat."],["Ek het nie ’n hond nie.","I do not have a dog."],["Ek hou nie van koffie nie.","I do not like coffee."],["Hy drink nie water nie.","He does not drink water."]],
+order:[["Ek eet nie vleis nie.",["Ek eet nie vleis.","Ek nie eet vleis nie."],"I do not eat meat.","With an object you need the first nie after the verb and the second nie at the end."],["Ek werk nie.",["Ek nie werk.","Nie ek werk."],"I do not work.","A short sentence ends with nie."],["Ek het nie ’n kat nie.",["Ek het nie ’n kat.","Ek nie het ’n kat nie."],"I do not have a cat.","nie after the verb, and nie again at the end."],["Ons drink nie wyn nie.",["Ons drink nie wyn.","Ons nie drink wyn nie."],"We do not drink wine.","Both nies are needed."]],
+dlg:[["Anna","Drink jy koffie?","Do you drink coffee?"],["Pieter","Nee, ek drink nie koffie nie.","No, I do not drink coffee."],["Anna","Eet jy vleis?","Do you eat meat?"],["Pieter","Ek eet nie vleis nie. Ek eet net groente.","I do not eat meat. I only eat vegetables."]]},
+g4:{pages:[
+["het + ge-","For the simple past, use het as the second idea and put the verb with ge- on the front at the end of the sentence. ek werk becomes ek het gewerk.",[["Ek het gewerk.","I worked."],["Sy het koffie gedrink.","She drank coffee."],["Hy het ’n boek gelees.","He read a book."]]],
+["Common forms","Most verbs take ge-: werk, gewerk; kyk, gekyk; loop, geloop; slaap, geslaap. Eet becomes geëet. Verbs that start with be-, ver- or ont- do not take ge-: ek het dit verstaan.",[["Ons het brood geëet.","We ate bread."],["Ek het dit verstaan.","I understood it."],["Ek het gister gewerk.","I worked yesterday."]],[["Ek gewerk het.","het has to be the second idea and the ge- verb goes to the end."]]]],
+build:[["Ek het gister gewerk.","I worked yesterday."],["Sy het ’n boek gelees.","She read a book."],["Ons het brood geëet.","We ate bread."],["Hy het koffie gedrink.","He drank coffee."],["Ek het ’n bietjie geslaap.","I slept a little."]],
+order:[["Ek het koffie gedrink.",["Ek gedrink het koffie.","Ek het gedrink koffie."],"I drank coffee.","het is second and the ge- verb goes to the end."],["Sy het gister gewerk.",["Sy het gewerk gister.","Sy gewerk het gister."],"She worked yesterday.","het second, ge- verb last."],["Ons het brood geëet.",["Ons het geëet brood.","Ons geëet het brood."],"We ate bread.","The ge- verb belongs at the end."],["Hy het ’n boek gelees.",["Hy het gelees ’n boek.","Hy gelees het ’n boek."],"He read a book.","het second, gelees at the end."]],
+dlg:[["Anna","Wat het jy gister gedoen?","What did you do yesterday?"],["Pieter","Ek het gewerk en ek het ’n boek gelees.","I worked and I read a book."],["Anna","Het jy koffie gedrink?","Did you drink coffee?"],["Pieter","Ja, ek het baie koffie gedrink!","Yes, I drank a lot of coffee!"]]},
+g5:{pages:[
+["Helper verbs","The helper verbs are kan (can), moet (must), wil (want to), sal (will) and mag (may). The helper is the second idea and the main verb goes to the end.",[["Ek kan Afrikaans praat.","I can speak Afrikaans."],["Ons moet werk.","We must work."],["Ek wil koffie drink.","I want to drink coffee."]]],
+["Time words and requests","Time words go before the main verb at the end. Questions put the helper first.",[["Sy sal môre kom.","She will come tomorrow."],["Kan ek asseblief water hê?","Can I have water, please?"],["Mag ek gaan?","May I go?"]],[["Ek kan praat Afrikaans.","The main verb must go to the end: Ek kan Afrikaans praat."]]]],
+build:[["Ek kan Afrikaans praat.","I can speak Afrikaans."],["Ons moet werk.","We must work."],["Hy wil ’n boek lees.","He wants to read a book."],["Sy sal môre kom.","She will come tomorrow."],["Kan ek water hê?","Can I have water?"]],
+order:[["Ek wil koffie drink.",["Ek wil drink koffie.","Ek drink wil koffie."],"I want to drink coffee.","The helper wil is second and drink goes to the end."],["Ons moet werk.",["Ons werk moet.","Werk ons moet."],"We must work.","Subject, helper, then the main verb."],["Sy kan Afrikaans praat.",["Sy kan praat Afrikaans.","Sy praat kan Afrikaans."],"She can speak Afrikaans.","The main verb praat goes to the end."],["Hy sal môre kom.",["Hy kom sal môre.","Hy môre sal kom."],"He will come tomorrow.","Helper second, time word, then the main verb."]],
+dlg:[["Anna","Kan jy Afrikaans praat?","Can you speak Afrikaans?"],["Pieter","Ek kan ’n bietjie praat. Ek wil meer leer.","I can speak a little. I want to learn more."],["Anna","Jy moet elke dag oefen.","You must practise every day."],["Pieter","Ek sal elke dag oefen.","I will practise every day."]]},
+g6:{pages:[
+["want keeps normal order","Want means because and keeps normal main clause order, with the verb second. Ek drink koffie, want ek is moeg.",[["Ek drink koffie, want ek is moeg.","I drink coffee because I am tired."],["Ek is moeg, want ek werk baie.","I am tired because I work a lot."]]],
+["omdat and dat push the verb to the end","After omdat (because) and dat (that) the verb goes to the very end of that part of the sentence.",[["Ek drink koffie omdat ek moeg is.","I drink coffee because I am tired."],["Ek weet dat hy werk.","I know that he works."],["Ek dink dat sy koffie drink.","I think that she drinks coffee."]],[["Ek slaap omdat ek is moeg.","After omdat the verb goes last: omdat ek moeg is."]]]],
+build:[["Ek is moeg, want ek werk.","I am tired because I work."],["Ek weet dat hy koffie drink.","I know that he drinks coffee."],["Ek slaap omdat ek moeg is.","I sleep because I am tired."],["Ek dink dat sy bly is.","I think that she is happy."]],
+order:[["Ek weet dat hy werk.",["Ek weet dat werk hy.","Ek weet werk hy dat."],"I know that he works.","After dat the verb comes last."],["Ek slaap omdat ek moeg is.",["Ek slaap omdat is ek moeg.","Ek slaap omdat ek is moeg."],"I sleep because I am tired.","After omdat the verb comes last."],["Ek dink dat sy koffie drink.",["Ek dink dat sy drink koffie.","Ek dink dat drink sy koffie."],"I think that she drinks coffee.","After dat the verb goes to the end."],["Ek is moeg, want ek werk baie.",["Ek is moeg, want werk ek baie.","Ek is moeg, want ek baie werk."],"I am tired because I work a lot.","After want the order is normal: subject, verb."]],
+dlg:[["Anna","Hoekom drink jy koffie?","Why do you drink coffee?"],["Pieter","Ek drink koffie omdat ek moeg is.","I drink coffee because I am tired."],["Anna","Ek dink dat jy moet slaap.","I think that you must sleep."],["Pieter","Ek weet, want ek het swak geslaap.","I know, because I slept badly."]]},
+g7:{pages:[
+["jy and u","Use jy with friends, family and people your age. Use u with older people, strangers in formal settings and in writing. Greet formally with meneer (sir) or mevrou (madam).",[["Hoe gaan dit met jou?","How are you? (casual)"],["Hoe gaan dit met u?","How are you? (formal)"],["Verskoon my, meneer.","Excuse me, sir."]]],
+["Polite requests","Soften a request with asseblief, graag or mag. Blunt orders sound rude.",[["Kan ek asseblief koffie hê?","Can I have coffee, please?"],["Ek wil graag koffie hê.","I would like coffee."],["Mag ek u help?","May I help you?"]]]],
+build:[["Hoe gaan dit met u?","How are you? (formal)"],["Kan ek asseblief water hê?","Can I have water, please?"],["Ek wil graag koffie hê.","I would like coffee."],["Verskoon my, meneer.","Excuse me, sir."]],
+order:[["Hoe gaan dit met u?",["Hoe gaan dit met jou?","Hoe gaan dit?"],"How are you? (to a respected older person)","u is the polite form."],["Ek wil graag koffie hê.",["Gee my koffie.","Koffie! Nou!"],"I would like coffee. (polite)","graag makes a request polite."],["Kan ek asseblief water hê?",["Gee my water.","Water, nou!"],"Can I have water, please?","asseblief keeps it polite."]],
+ctx:[["You greet your elderly neighbour.",["Hoe gaan dit met u?"],["Hoe gaan dit met jou?","Haai, boet!","Totsiens!"]],["You ask a friend how they are.",["Hoe gaan dit met jou?","Hoe gaan dit?"],["Hoe gaan dit met u?","Totsiens!","Ek verstaan nie."]],["You order politely in a restaurant.",["Ek wil graag koffie hê, asseblief.","Kan ek asseblief koffie hê?"],["Gee my koffie.","Koffie! Nou!","Ek is moeg."]],["You want a stranger's attention.",["Verskoon my, meneer.","Verskoon my, mevrou."],["Haai, boet!","Hoor hier!","Ek verstaan nie."]]],
+dlg:[["Anna","Goeiemiddag, mevrou. Hoe gaan dit met u?","Good afternoon, madam. How are you?"],["Mevrou","Goed, dankie. En met jou?","Fine, thank you. And with you?"],["Anna","Goed. Kan ek asseblief ’n koppie tee hê?","Fine. Can I have a cup of tea, please?"],["Mevrou","Natuurlik. Met melk?","Of course. With milk?"]]}
+};
+GU.forEach(g=>{D[g.id]={dlg:GM[g.id].dlg,tip:"",g:""}});
+const gu=id=>GU.find(x=>x.id===id);
+function gUnitPage(id){
+ const u=gu(id),s=step[id]||{};
+ app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><h3 style="margin:0">${u.ic} ${u.n}</h3></div><p class="sub">Grammar: learn the rule, hear it in a conversation, then practise.</p>
+ <div class="unit" style="--h:270" id="s1"><div class="ic">1</div><div style="flex:1"><h3>Learn the rule</h3><p>${GM[id].pages.length} short pages with examples</p></div><div>${s.a?"✅":"▶"}</div></div>
+ <div class="unit" style="--h:270" id="s2"><div class="ic">2</div><div style="flex:1"><h3>In a conversation</h3><p>See it used, then reply</p></div><div>${s.b?"✅":"▶"}</div></div>
+ <div class="unit" style="--h:270" id="s3"><div class="ic">3</div><div style="flex:1"><h3>Practice</h3><p>Pick the right order and build sentences</p></div><div class="stars">${"★".repeat(Math.min(4,S.done[id]||0))||"▶"}</div></div>`;
+ $("#bk").onclick=learn;$("#s1").onclick=()=>gTeach(id);$("#s2").onclick=()=>convo(id);$("#s3").onclick=()=>startG(id);
+}
+function gTeach(id){
+ const P=GM[id].pages;let i=0;
+ const draw=()=>{
+  if(i>=P.length){step[id]={...(step[id]||{}),a:1};S.xp+=5;save();hdr();gUnitPage(id);return}
+  const [t,x,ex,wr]=P[i];
+  app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><div class="prog"><i style="width:${(i+1)/P.length*100}%"></i></div></div><div class="card" style="text-align:left;cursor:default;min-height:0"><h3 style="margin:0 0 8px">${esc(t)}</h3><p style="margin:0 0 12px">${esc(x)}</p>`+
+  ex.map((e,k)=>`<div class="opt" style="margin:6px 0;box-shadow:none" data-k="${k}"><b>${esc(e[0])}</b><div class="sub">${esc(e[1])} 🔊</div></div>`).join("")+
+  (wr?wr.map(w=>`<div class="fb bad" style="margin-top:8px;font-weight:600"><s>${esc(w[0])}</s><br><span style="font-weight:400">${esc(w[1])}</span></div>`).join(""):"")+
+  `</div><div class="row"><button class="btn sec" id="pv">Back</button><button class="btn" id="nx">${i==P.length-1?"Finish":"Next"}</button></div>`;
+  app.querySelectorAll("[data-k]").forEach(e=>e.onclick=()=>speak(ex[e.dataset.k][0],true));
+  $("#bk").onclick=()=>gUnitPage(id);$("#pv").onclick=()=>{if(i>0){i--;draw()}else gUnitPage(id)};$("#nx").onclick=()=>{i++;draw()}};
+ draw()}
+function startG(id){
+ const G=GM[id],seq=["order","build","order","build","ctx","order","build","order","build","ctx"];
+ const bagO=[],bagB=[],bagC=[];const nx=(bag,src)=>{if(!bag.length)bag.push(...sh(src));return bag.pop()};
+ const q=seq.map(t=>{
+  const it={k:"g|"+id,a:"",e:"",u:id};
+  if(t==="ctx"&&G.ctx){const c=nx(bagC,G.ctx),ok=sh(c[1])[0],bad=sh(c[2]).slice(0,3);return{t:"mc",ctx:1,item:it,p:c[0],sub:"What do you say?",opts:sh([ok,...bad]),ans:ok,disp:[ok,c[0]]}}
+  if(t==="build"){const s=nx(bagB,G.build);return{t:"build",item:it,p:"Build the sentence",sub:s[1],ans:s[0],words:sh(s[0].split(" ")),disp:[s[0],s[1]]}}
+  const o=nx(bagO,G.order);return{t:"mc",item:it,p:"Which sentence is correct?",sub:o[2],opts:sh([o[0],...o[1]]),ans:o[0],disp:[o[0],o[2]],why:o[3]}});
+ run={q,i:0,wrong:0,unit:id,redo:[]};ex()}
+
 function unitPage(id){
+ if(gu(id))return gUnitPage(id);
  const u=U.find(x=>x.id===id),d=D[id],s=step[id]||{};
  app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><h3 style="margin:0">${u.ic} ${u.n}</h3></div><p class="sub">Work through the steps in order: learn the words, read the conversation, then practise.</p>
  <div class="unit" id="s1"><div class="ic">1</div><div style="flex:1"><h3>Learn the words</h3><p>${u.w.length} items with sound and a tip</p></div><div>${s.a?"✅":"▶"}</div></div>
@@ -225,7 +311,7 @@ function teach(id){
   speak(a);$("#cd").onclick=()=>speak(a,true);$("#h1").onclick=()=>speak(a,true);$("#h2").onclick=()=>speak(a,true,.5);$("#bk").onclick=()=>unitPage(id);$("#pv").onclick=()=>{i--;draw()};$("#nx").onclick=()=>{i++;draw()}};
  draw()}
 function convo(id,n=0){
- const u=U.find(x=>x.id===id),L=n?D[id].dlg2:D[id].dlg;let mode="read",showEn=true;
+ const u=U.find(x=>x.id===id)||gu(id),L=n?D[id].dlg2:D[id].dlg;let mode="read",showEn=true;
  const read=()=>{app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><h3 style="margin:0">${u.ic} Conversation</h3></div><p class="sub">Tap a line to hear it.</p>`+
   L.map((l,i)=>`<div class="card" style="text-align:left;min-height:0;padding:12px;margin:8px 0" data-i="${i}"><small>${esc(l[0])}</small><div style="font-size:19px;font-weight:700">${esc(l[1])}</div>${showEn?`<div class="sub">${esc(l[2])}</div>`:""}</div>`).join("")+
   `<div class="row" style="margin-top:12px"><button class="btn sec" id="te">${showEn?"Hide":"Show"} English</button><button class="btn sec" id="pa">Play all</button></div><button class="btn" id="go">Now you reply</button>`;
@@ -251,7 +337,7 @@ function convo(id,n=0){
  read()}
 
 let run=null;
-function startLesson(id){const u=U.find(x=>x.id===id);const items=ALL.filter(x=>x.u===id);
+function startLesson(id){if(gu(id))return startG(id);const u=U.find(x=>x.id===id);const items=ALL.filter(x=>x.u===id);
  run={q:buildLesson(items,items.length>=4?items:ALL),i:0,wrong:0,unit:id,total:10,redo:[]};ex()}
 function startReview(){const d=due();
  if(!d.length){app.innerHTML=`<div class="big">🎉</div><h2 style="text-align:center">Nothing due</h2><p class="sub" style="text-align:center">Reviews appear after you finish lessons. Items you get wrong come back straight away; ones you get right return after 1, 2, 4, 8 and 16 days.</p>`;return}
@@ -280,7 +366,7 @@ function answer(ok,btn,typed,note){
  grade(q.item.k,ok);
  if(ok){S.xp+=10}else{run.wrong++;run.q.push(q)}
  save();hdr();const dsp=q.disp||[q.item.a,q.item.e];speak(dsp[0]);
- $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?"Reg! Correct ✓":"Not quite"}${note?" ("+note+")":""}<br><span style="font-weight:400">${esc(dsp[0])}${q.ctx?"":" = "+esc(dsp[1])}</span>${q.ctx?`<br><span class="sub">Fits: ${esc(dsp[1])}</span>`:""}${!ok&&q.alts&&q.alts.length?`<br><span class="sub">Also accepted: ${esc(q.alts.join(", "))}</span>`:""}</div><button class="btn" id="nx">Continue</button>`;
+ $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?"Reg! Correct ✓":"Not quite"}${note?" ("+note+")":""}<br><span style="font-weight:400">${esc(dsp[0])}${q.ctx?"":" = "+esc(dsp[1])}</span>${q.ctx?`<br><span class="sub">Fits: ${esc(dsp[1])}</span>`:""}${q.why?`<br><span class="sub">${esc(q.why)}</span>`:""}${!ok&&q.alts&&q.alts.length?`<br><span class="sub">Also accepted: ${esc(q.alts.join(", "))}</span>`:""}</div><button class="btn" id="nx">Continue</button>`;
  if($("#ck"))$("#ck").style.display="none";
  $("#nx").onclick=()=>{run.i++;ex()};$("#nx").focus();
 }
