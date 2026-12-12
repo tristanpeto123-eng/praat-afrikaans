@@ -126,14 +126,14 @@ function teach(id){
   if(i>=items.length){step[id]={...(step[id]||{}),a:1};S.xp+=5;save();hdr();unitPage(id);return}
   const [a,e]=items[i];
   app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><div class="prog"><i style="width:${(i+1)/items.length*100}%"></i></div></div><div class="card" id="cd"><div class="w">${esc(a)}</div><p style="font-size:20px;margin:14px 0 0">${esc(e)}</p><p class="sub">tap the card to hear it</p></div><div class="row"><button class="btn sec" id="h1">🔊 Hear</button><button class="btn sec" id="h2">🐢 Slow</button></div><div class="row" style="margin-top:10px"><button class="btn sec" id="pv">Back</button><button class="btn" id="nx">${i==items.length-1?"Finish":"Next"}</button></div>`;
-  speak(a);$("#cd").onclick=()=>speak(a);$("#bk").onclick=()=>unitPage(id);$("#pv").onclick=()=>{i--;draw()};$("#nx").onclick=()=>{i++;draw()}};
+  speak(a);$("#cd").onclick=()=>speak(a,true);$("#h1").onclick=()=>speak(a,true);$("#h2").onclick=()=>speak(a,true,.5);$("#bk").onclick=()=>unitPage(id);$("#pv").onclick=()=>{i--;draw()};$("#nx").onclick=()=>{i++;draw()}};
  draw()}
 function convo(id){
  const u=U.find(x=>x.id===id),L=D[id].dlg;let mode="read",showEn=true;
  const read=()=>{app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><h3 style="margin:0">${u.ic} Conversation</h3></div><p class="sub">Tap a line to hear it.</p>`+
   L.map((l,i)=>`<div class="card" style="text-align:left;min-height:0;padding:12px;margin:8px 0" data-i="${i}"><small>${esc(l[0])}</small><div style="font-size:19px;font-weight:700">${esc(l[1])}</div>${showEn?`<div class="sub">${esc(l[2])}</div>`:""}</div>`).join("")+
   `<div class="row" style="margin-top:12px"><button class="btn sec" id="te">${showEn?"Hide":"Show"} English</button><button class="btn sec" id="pa">Play all</button></div><button class="btn" id="go">Now you reply</button>`;
-  app.querySelectorAll("[data-i]").forEach(c=>c.onclick=()=>speak(L[c.dataset.i][1]));
+  app.querySelectorAll("[data-i]").forEach(c=>c.onclick=()=>speak(L[c.dataset.i][1],true));
   $("#bk").onclick=()=>unitPage(id);$("#te").onclick=()=>{showEn=!showEn;read()};
   $("#pa").onclick=()=>{speechSynthesis.cancel();L.forEach(l=>{const t=new SpeechSynthesisUtterance(l[1]);const v=speechSynthesis.getVoices();const f=v.find(x=>/^af/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang));if(f){t.voice=f;t.lang=f.lang}else t.lang="af-ZA";t.rate=.85;speechSynthesis.speak(t)})};
   $("#go").onclick=role};
@@ -195,17 +195,17 @@ function finish(){
 function cardsHome(){app.innerHTML=`<h3>Flashcards</h3><p class="sub">Tap a card to flip. Choose a set.</p>`+U.map(u=>`<button class="opt" data-u="${u.id}">${u.ic} ${u.n}</button>`).join("")+`<button class="opt" data-u="all">🔀 Everything</button>`;
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>cards(b.dataset.u))}
 function cards(id){const d=sh(id==="all"?ALL:ALL.filter(x=>x.u===id));let i=0,flip=false,rev=false;
- const draw=()=>{if(i>=d.length){cardsHome();return}const c=d[i];app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><div class="prog"><i style="width:${i/d.length*100}%"></i></div></div><div class="card" id="cd"><div class="w">${esc(flip?(rev?c.a:c.e):(rev?c.e:c.a))}</div><p class="sub">${flip?"":"tap to flip"}</p></div><div class="row"><button class="btn sec" id="sp">🔊 Hear</button><button class="btn sec" id="rv">${rev?"EN→AF":"AF→EN"}</button></div><div class="row" style="margin-top:10px"><button class="btn sec" id="no">Again</button><button class="btn" id="yes">Got it</button></div>`;
-  $("#bk").onclick=cardsHome;$("#cd").onclick=()=>{flip=!flip;if(flip||!rev)speak(c.a);draw()};$("#sp").onclick=()=>speak(c.a);$("#rv").onclick=()=>{rev=!rev;flip=false;draw()};
+ const draw=()=>{if(i>=d.length){cardsHome();return}const c=d[i];app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><div class="prog"><i style="width:${i/d.length*100}%"></i></div></div><div class="card" id="cd"><div class="w">${esc(flip?(rev?c.a:c.e):(rev?c.e:c.a))}</div><p class="sub">${flip?"":"tap to flip"}</p></div><div class="row"><button class="btn sec" id="sp">🔊 Hear</button><button class="btn sec" id="sl">🐢 Slow</button><button class="btn sec" id="rv">${rev?"EN→AF":"AF→EN"}</button></div><div class="row" style="margin-top:10px"><button class="btn sec" id="no">Again</button><button class="btn" id="yes">Got it</button></div>`;
+  $("#bk").onclick=cardsHome;$("#cd").onclick=()=>{flip=!flip;if(flip||!rev)speak(c.a);draw()};$("#sp").onclick=()=>speak(c.a,true);$("#sl").onclick=()=>speak(c.a,true,.5);$("#rv").onclick=()=>{rev=!rev;flip=false;draw()};
   $("#no").onclick=()=>{grade(c.k,false);save();d.push(c);i++;flip=false;draw()};$("#yes").onclick=()=>{grade(c.k,true);save();i++;flip=false;draw()}};draw()}
 // ---------- word list
 function words(){app.innerHTML=`<input type="text" id="f" placeholder="Search Afrikaans or English…">`+`<div id="wl"></div>`;
  const list=q=>{q=norm(q);$("#wl").innerHTML=U.map(u=>{const r=u.w.filter(([a,e])=>!q||norm(a).includes(q)||norm(e).includes(q));return r.length?`<h4>${u.ic} ${u.n}</h4><table class="tbl">${r.map(([a,e])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(e)}</td><td><a href="#" data-s="${esc(a)}">🔊</a></td></tr>`).join("")}</table>`:""}).join("");
-  app.querySelectorAll("[data-s]").forEach(a=>a.onclick=e=>{e.preventDefault();speak(a.dataset.s)})};
+  app.querySelectorAll("[data-s]").forEach(a=>a.onclick=e=>{e.preventDefault();speak(a.dataset.s,true)})};
  list("");$("#f").oninput=e=>list(e.target.value)}
 // ---------- me
 function me(){const learned=Object.values(S.box).filter(b=>b.b>=3).length;
- app.innerHTML=`<h3>Your progress</h3><button class="btn sec" id="mt" style="margin-top:0;margin-bottom:12px">Audio: ${S.mute?"OFF (no listening tasks)":"ON"} · tap to switch</button><table class="tbl"><tr><td>Streak</td><td>${S.streak} days</td></tr><tr><td>XP</td><td>${S.xp}</td></tr><tr><td>Items seen</td><td>${Object.keys(S.box).length}/${ALL.length}</td></tr><tr><td>Well known</td><td>${learned}</td></tr><tr><td>Due for review</td><td>${due().length}</td></tr></table>
+ app.innerHTML=`<h3>Your progress</h3><button class="btn sec" id="mt" style="margin-top:0;margin-bottom:12px">Audio: ${S.mute?"OFF (no listening tasks, no auto-play)":"ON"} · tap to switch</button><table class="tbl"><tr><td>Streak</td><td>${S.streak} days</td></tr><tr><td>XP</td><td>${S.xp}</td></tr><tr><td>Items seen</td><td>${Object.keys(S.box).length}/${ALL.length}</td></tr><tr><td>Well known</td><td>${learned}</td></tr><tr><td>Due for review</td><td>${due().length}</td></tr></table>
  <button class="btn sec" id="ex">Export progress</button><button class="btn sec" id="im">Import progress</button><button class="btn sec" id="rs">Reset everything</button>
  <p class="sub">Audio uses your device's built-in voice. On iPhone: Settings › Accessibility › Spoken Content › Voices › Afrikaans (free download) for best results. Progress is saved on this device only; use Export to back up or move it.</p><textarea id="ta" style="display:none;width:100%;height:120px;margin-top:8px"></textarea>`;
  $("#mt").onclick=()=>{S.mute=!S.mute;save();applyAud();me()};$("#ex").onclick=()=>{const t=$("#ta");t.style.display="block";t.value=JSON.stringify(S);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}};
