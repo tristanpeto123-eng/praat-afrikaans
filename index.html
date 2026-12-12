@@ -67,6 +67,8 @@ textarea{background:var(--card);color:var(--tx);border:2px solid var(--card2);bo
 .lb{fill:#fff;font:600 11px -apple-system,system-ui,sans-serif;paint-order:stroke;stroke:#000;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
 .tw{animation:tw 3.5s ease-in-out infinite}@keyframes tw{50%{opacity:.1}}
 .nd:active circle{opacity:.7}
+.slots{display:flex;flex-wrap:wrap;gap:8px;min-height:58px;padding:10px;border-radius:16px;background:var(--card);margin:10px 0;border:2px dashed #ffffff1c}
+.tile{background:var(--card2);color:var(--tx);border:0;border-radius:12px;padding:10px 14px;font-size:17px;font-weight:700;box-shadow:0 3px 0 #0e1a2e}.tile:active{transform:translateY(2px)}
 </style></head><body>
 <header><b style="display:flex;align-items:center"><svg viewBox="0 0 900 600" width="30" height="20" style="border-radius:3px;vertical-align:-3px;margin-right:6px" aria-label="South African flag"><defs><clipPath id="fc"><rect width="900" height="600"/></clipPath></defs><g clip-path="url(#fc)"><rect width="900" height="300" fill="#E03C31"/><rect y="300" width="900" height="300" fill="#001489"/><path d="M0 0L345 300H900M0 600L345 300" fill="none" stroke="#fff" stroke-width="190" stroke-linejoin="miter"/><path d="M0 0L345 300H900M0 600L345 300" fill="none" stroke="#007749" stroke-width="100" stroke-linejoin="miter"/><path d="M0 0V600L300 300Z" fill="#FFB81C"/><path d="M0 70V530L205 300Z" fill="#000"/></g></svg><span class="lg">Praat</span></b><div class="stats"><span id="st">🔥0</span><span id="xp">⭐0</span><button id="au" title="Audio on/off">🔊</button></div></header>
 <div id="splash"><img src="family.jpg" alt="Family photo"><p>Aan my dierbare ouma, oupa, ma, tannie, oom.<br>Julle is alles vir my; julle sal altyd in my hart wees.</p><button id="go">Gaan voort</button></div>
@@ -84,7 +86,7 @@ const U=[
 {id:"day",ic:"📅",n:"Days of the Week",d:"Weekdae",w:[["Maandag","Monday"],["Dinsdag","Tuesday"],["Woensdag","Wednesday"],["Donderdag","Thursday"],["Vrydag","Friday"],["Saterdag","Saturday"],["Sondag","Sunday"],["vandag","today"],["môre","tomorrow"],["gister","yesterday"]]},
 {id:"out",ic:"🧭",n:"Out & About",d:"Getting around",w:[["Waar is die toilet?","Where is the toilet?"],["Hoeveel kos dit?","How much does it cost?"],["huis","house"],["skool","school"],["winkel","shop"],["strand","beach"],["stasie","station"],["Ek wil koffie hê","I want coffee"],["Ek hou van koffie","I like coffee"],["Ek is verlore","I am lost"]]},
 {id:"verb",ic:"🏃",n:"Common Verbs",d:"Doing words",w:[["eet","eat"],["drink","drink"],["loop","walk"],["slaap","sleep"],["lees","read"],["skryf","write"],["werk","work"],["praat","speak"],["kyk","look / watch"],["leer","learn"]]},
-{id:"slang",ic:"🔥",n:"Local Flavour",d:"Sounding like a local",w:[["lekker","nice / tasty"],["braai","barbecue"],["boet","bro"],["nou-nou","in a little while"],["eina","ouch"],["baie","very / many"],["Baie dankie","Thank you very much"],["Plesier","You're welcome"]]}
+{id:"slang",ic:"🔥",n:"Local Flavour",d:"Sounding like a local",w:[["lekker","nice / tasty"],["braai","barbecue"],["boet","bro"],["nou-nou","in a little while"],["eina","ouch"],["baie","very / many"],["Baie dankie","Thank you very much"],["Dis ’n plesier","You're welcome (it's a pleasure)"]]}
 ];
 const ALL=[];U.forEach(u=>u.w.forEach(([a,e])=>ALL.push({k:u.id+"|"+a,a,e,u:u.id})));
 const byK=Object.fromEntries(ALL.map(x=>[x.k,x]));
@@ -131,16 +133,19 @@ function learn(){
 }
 // ---------- exercise engine
 function mkQ(item,pool,type){
+ if(type==="build"&&SN[item.u]){const s=sh(SN[item.u])[0];return{t:"build",item,p:"Build the sentence",sub:s[1],ans:s[0],words:sh(s[0].split(" ")),disp:[s[0],s[1]]}}
+ if(type==="ctx"&&CX[item.u]){const c=sh(CX[item.u])[0],ok=sh(c[1])[0],bad=sh(c[2]).slice(0,3);return{t:"mc",ctx:1,item,p:c[0],sub:"What do you say?",opts:sh([ok,...bad]),ans:ok,disp:[ok,c[0]]}}
+ if(type==="build"||type==="ctx")type="af2en";
  if(S.mute){if(type==="listen")type="af2en";if(type==="dict")type="type"}
  const others=sh(pool.filter(x=>x.k!==item.k));
  if(type==="af2en")return{t:"mc",item,p:item.a,sp:item.a,opts:sh([item.e,...others.slice(0,3).map(x=>x.e)]),ans:item.e};
  if(type==="en2af")return{t:"mc",item,p:item.e,opts:sh([item.a,...others.slice(0,3).map(x=>x.a)]),ans:item.a};
  if(type==="listen")return{t:"mc",item,p:"🔊 What do you hear?",listen:item.a,opts:sh([item.e,...others.slice(0,3).map(x=>x.e)]),ans:item.e};
- if(type==="type")return{t:"type",item,p:item.e,ans:item.a};
- if(type==="dict")return{t:"type",item,p:"🔊 Type what you hear",listen:item.a,ans:item.a};
+ if(type==="type")return{t:"type",item,p:item.e,ans:item.a,alts:ALT[item.a]||[]};
+ if(type==="dict")return{t:"type",item,p:"🔊 Type what you hear",listen:item.a,ans:item.a,alts:ALT[item.a]||[]};
 }
 function buildLesson(items,pool,n=10){
- const q=[];const types=["af2en","en2af","listen","type","af2en","en2af","dict","type"];
+ const q=[];const types=["af2en","en2af","build","listen","type","ctx","en2af","build","dict","ctx"];
  const it=sh(items);let i=0;
  while(q.length<n){q.push(mkQ(it[i%it.length],pool,types[q.length%types.length]));i++}
  // matching round up front if enough items
@@ -156,31 +161,71 @@ fam:{tip:"hy = he, sy = she, my = my, jou = your. Note 'ma' and 'pa' are said wi
 col:{tip:"Colours go before the noun: ’n rooi appel = a red apple, ’n groen hond = a green dog. 'oe' sounds like 'oo', so 'groen' sounds like 'khroon'. Listen and copy the sounds.",dlg:[["Anna","Watter kleur is jou hond?","What colour is your dog?"],["Pieter","My hond is bruin en wit.","My dog is brown and white."],["Anna","Ek hou van bruin honde.","I like brown dogs."],["Pieter","Dankie!","Thank you!"]]},
 ani:{tip:"'het' means 'have' for every person: ek het, jy het, hy het. Plurals add -e, -s or double the last letter: hond becomes honde, kat becomes katte, perd becomes perde.",dlg:[["Anna","Het jy ’n troeteldier?","Do you have a pet?"],["Pieter","Ja, ek het ’n kat.","Yes, I have a cat."],["Anna","Wat is haar naam?","What is her name?"],["Pieter","Haar naam is Mielie.","Her name is Mielie."]]},
 day:{tip:"Days are written with a capital letter. 'Vandag' = today, 'môre' = tomorrow, 'gister' = yesterday. The negative uses 'nie' at the end of the sentence: Ek werk nie = I am not working.",dlg:[["Anna","Watter dag is dit vandag?","What day is it today?"],["Pieter","Vandag is Saterdag.","Today is Saturday."],["Anna","En môre?","And tomorrow?"],["Pieter","Môre is Sondag. Ek werk nie.","Tomorrow is Sunday. I am not working."]]},
-out:{tip:"'Verskoon my' means 'excuse me'. 'daar' = there, 'hier' = here, 'naby' = near. Questions starting with a question word (Waar, Wat, Hoeveel) follow the word order: question word, verb, subject.",dlg:[["Toeris","Verskoon my, waar is die stasie?","Excuse me, where is the station?"],["Plaaslike","Dit is daar, naby die winkel.","It is there, near the shop."],["Toeris","Baie dankie!","Thank you very much!"],["Plaaslike","Plesier!","You're welcome!"]]},
+out:{tip:"'Verskoon my' means 'excuse me'. 'daar' = there, 'hier' = here, 'naby' = near. Questions starting with a question word (Waar, Wat, Hoeveel) follow the word order: question word, verb, subject.",dlg:[["Toeris","Verskoon my, waar is die stasie?","Excuse me, where is the station?"],["Plaaslike","Dit is daar, naby die winkel.","It is there, near the shop."],["Toeris","Baie dankie!","Thank you very much!"],["Plaaslike","Dis ’n plesier!","You're welcome!"]]},
 verb:{tip:"Verbs have one present-tense form: ek lees, jy lees, hy lees, ons lees. No conjugation tables to memorise. For the past tense you usually put 'het' before the verb with 'ge-' on it, but we'll cover that later.",dlg:[["Anna","Wat doen jy?","What are you doing?"],["Pieter","Ek lees ’n boek. En jy?","I am reading a book. And you?"],["Anna","Ek drink koffie en ek werk.","I am drinking coffee and I am working."]]},
-slang:{tip:"'lekker' is the most useful word in South Africa: it can mean nice, tasty, great or cool. A 'braai' is a barbecue and a social event. 'Boet' is a friendly word for 'brother' or 'mate'. 'Nou-nou' means soon, not right now.",dlg:[["Pieter","Kom ons braai Saterdag!","Let's braai on Saturday!"],["Anna","Lekker, boet! Baie dankie.","Great, mate! Thank you very much."],["Pieter","Plesier! Ek sien jou nou-nou.","You're welcome! See you shortly."]]}
+slang:{tip:"'lekker' is the most useful word in South Africa: it can mean nice, tasty, great or cool. A 'braai' is a barbecue and a social event. 'Boet' is a friendly word for 'brother' or 'mate'. 'Nou-nou' means soon, not right now.",dlg:[["Pieter","Kom ons braai Saterdag!","Let's braai on Saturday!"],["Anna","Lekker, boet! Baie dankie.","Great, mate! Thank you very much."],["Pieter","Dis ’n plesier! Ek sien jou nou-nou.","You're welcome! See you shortly."]]}
 };
+
+const SN={
+greet:[["Hoe gaan dit met jou?","How are you?"],["Goeiemore, hoe gaan dit?","Good morning, how are you?"],["Ek is goed, dankie.","I am well, thank you."],["Totsiens en dankie!","Goodbye and thank you!"]],
+intro:[["Wat is jou naam?","What is your name?"],["My naam is Tristan.","My name is Tristan."],["Ek praat ’n bietjie Afrikaans.","I speak a little Afrikaans."],["Ek kom van Wallis.","I come from Wales."],["Ek verstaan nie.","I do not understand."]],
+num:[["Ek wil drie appels hê.","I want three apples."],["Ek het vyf eiers.","I have five eggs."],["Dit is tien rand.","It is ten rand."]],
+food:[["Ek wil koffie hê, asseblief.","I want coffee, please."],["Ek drink water.","I drink water."],["Ek eet brood en kaas.","I eat bread and cheese."],["Die rekening, asseblief.","The bill, please."]],
+fam:[["Dit is my ma.","This is my mum."],["My pa is bly.","My dad is happy."],["Ek het ’n broer en ’n suster.","I have a brother and a sister."],["Haar naam is Lisa.","Her name is Lisa."]],
+col:[["Die kat is swart.","The cat is black."],["Ek het ’n rooi appel.","I have a red apple."],["My hond is bruin en wit.","My dog is brown and white."]],
+ani:[["Ek het ’n hond.","I have a dog."],["Die kat slaap.","The cat sleeps."],["Die perd eet gras.","The horse eats grass."]],
+day:[["Vandag is Saterdag.","Today is Saturday."],["Môre is Sondag.","Tomorrow is Sunday."],["Ek werk op Maandag.","I work on Monday."]],
+out:[["Waar is die toilet?","Where is the toilet?"],["Hoeveel kos dit?","How much does it cost?"],["Die winkel is naby.","The shop is near."],["Die strand is daar.","The beach is there."]],
+verb:[["Ek lees ’n boek.","I read a book."],["Sy drink tee.","She drinks tea."],["Hy werk vandag.","He works today."],["Ons eet brood.","We eat bread."]],
+slang:[["Kom ons braai Saterdag!","Let's braai on Saturday!"],["Dit is lekker!","It is great!"],["Baie dankie, boet!","Thank you very much, mate!"]]};
+const CX={
+greet:[["You meet a friend in the morning.",["Goeiemore!","Hallo!"],["Totsiens!","Goeienaand!","Jammer!"]],["You are leaving a shop.",["Totsiens!","Dankie, totsiens!"],["Ek verstaan nie.","Aangename kennis.","Hoe gaan dit?"]],["You step on someone's foot.",["Jammer!"],["Dankie!","Totsiens!","Goeiemore!"]]],
+intro:[["Someone asks your name.",["My naam is Tristan.","Ek is Tristan."],["Ek kom van Wallis.","Ek is moeg.","Praat jy Engels?"]],["Someone speaks too fast.",["Kan jy dit herhaal?","Ek verstaan nie."],["Aangename kennis!","My naam is Anna.","Ek is bly."]],["You meet someone new.",["Aangename kennis!"],["Ek verstaan nie.","Totsiens!","Kan jy dit herhaal?"]]],
+num:[["You are buying five apples.",["Ek wil vyf appels hê, asseblief."],["Wat is jou naam?","Waar is die toilet?","Ek is moeg."]],["You want to know the price.",["Hoeveel kos dit?"],["Hoe gaan dit?","Wat is jou naam?","Waar is die toilet?"]]],
+food:[["You are ordering coffee.",["Ek wil koffie hê, asseblief."],["Waar is die toilet?","Totsiens!","Ek is moeg."]],["You want the bill.",["Die rekening, asseblief."],["Goeiemore!","Aangename kennis!","Ek verstaan nie."]],["The waiter asks 'Nog iets?' and you want nothing more.",["Nee, dankie."],["Goeienaand!","Aangename kennis!","Ek kom van Wallis."]]],
+fam:[["You are introducing your mother.",["Dit is my ma."],["Dit is Maandag.","Dit is my brood.","Dit is my koffie."]],["You want to ask who someone is.",["Wie is dit?"],["Hoeveel kos dit?","Waar is die stasie?","Ek drink water."]]],
+col:[["Someone asks the colour of your dog.",["My hond is bruin.","Dit is ’n bruin hond."],["My hond is Maandag.","My hond is sewe.","My hond is dankie."]]],
+ani:[["Someone asks if you have a pet.",["Ja, ek het ’n hond.","Ja, ek het ’n kat."],["Ek drink koffie.","Jammer, totsiens.","Dit is Saterdag."]]],
+day:[["Someone asks what day it is.",["Vandag is Saterdag.","Vandag is Sondag."],["Ek het ’n hond.","Dankie, totsiens.","Ek drink water."]]],
+out:[["You need to find the station.",["Verskoon my, waar is die stasie?"],["Ek wil koffie hê.","Die rekening, asseblief.","Ek is Anna."]],["Someone gave you directions.",["Baie dankie!"],["Ek wil koffie hê.","Ek is Anna.","Die rekening, asseblief."]]],
+verb:[["Someone asks what you are doing and you are reading.",["Ek lees ’n boek."],["Ek is Anna.","Dit is vyf rand.","Ek kom van Wallis."]]],
+slang:[["A friend invites you to a braai.",["Lekker, boet!","Dankie, dit is lekker!"],["Eina!","Ek verstaan nie.","Die rekening, asseblief."]],["You stub your toe.",["Eina!"],["Lekker!","Dis ’n plesier!","Aangename kennis!"]],["Someone thanks you.",["Dis ’n plesier!"],["Eina!","Ek is Anna.","Goeienaand!"]]]};
+const ALT={"Hallo":["Haai"],"Goeiemore":["Goeie môre","Goeiemôre"],"Goeiemiddag":["Goeie middag"],"Goeienaand":["Goeie aand","Goeienaand"],"Totsiens":["Tot siens","Baai"],"Asseblief":["Asb"],"Hoe gaan dit?":["Hoe gaan dit met jou?","Hoe is dit?"],"Goed, dankie":["Dit gaan goed, dankie","Goed dankie"],"Aangename kennis":["Aangename kennismaking"],"ma":["mamma","mama"],"pa":["pappa","papa"],"oupa":["grootvader"],"ouma":["grootmoeder"],"vriend":["vriendin"],"Baie dankie":["Dankie baie"],"Dis ’n plesier":["Plesier","Jy is welkom","Dis 'n plesier"],"Ek wil koffie hê":["Ek wil graag koffie hê"],"Ek wil koffie hê, asseblief":["Ek wil graag koffie hê"],"My naam is Tristan":["Ek is Tristan"]};
+const EX2={
+greet:{g:"Goeie means 'good' and attaches to the time of day: goeiemore, goeiemiddag, goeienaand. Dankie means 'thanks' and baie dankie means 'thank you very much'.",d2:[["Anna","Goeienaand, Pieter.","Good evening, Pieter."],["Pieter","Goeienaand, Anna. Hoe gaan dit?","Good evening, Anna. How are you?"],["Anna","Dit gaan goed, dankie.","It is going well, thank you."],["Pieter","Lekker! Totsiens, slaap lekker.","Great! Goodbye, sleep well."]]},
+intro:{g:"Word order is subject then verb: Ek praat Afrikaans. To ask a question, swap them: Praat jy Afrikaans? Negatives put 'nie' at the end: Ek verstaan nie. In longer sentences 'nie' appears twice: Ek praat nie Afrikaans nie.",d2:[["Toeris","Verskoon my, praat jy Engels?","Excuse me, do you speak English?"],["Plaaslike","Ja, ek praat Engels. Ek praat ook ’n bietjie Duits.","Yes, I speak English. I also speak a little German."],["Toeris","Ek praat ’n bietjie Afrikaans.","I speak a little Afrikaans."],["Plaaslike","Lekker! Jy praat goed.","Great! You speak well."]]},
+num:{g:"After ten: elf (11), twaalf (12), dertien (13), twintig (20). Compound numbers put the unit first: 21 is eenentwintig, literally 'one-and-twenty'. South African money is the rand.",d2:[["Kliënt","Hoeveel kos die brood?","How much is the bread?"],["Winkelier","Dit kos tien rand.","It costs ten rand."],["Kliënt","Ek neem dit, asseblief.","I'll take it, please."],["Winkelier","Dankie, totsiens!","Thank you, goodbye!"]]},
+food:{g:"'Graag' means 'gladly' and makes requests polite: Ek wil graag koffie hê. Most plurals add -s: appel, appels; eier, eiers. 'Die' means 'the' and never changes.",d2:[["Anna","Wil jy tee of koffie hê?","Do you want tea or coffee?"],["Pieter","Tee, asseblief.","Tea, please."],["Anna","Met melk?","With milk?"],["Pieter","Nee, dankie.","No, thank you."]]},
+fam:{g:"Possessives: my (my), jou (your), sy (his), haar (her), ons (our), hulle (their). Note that 'sy' means both 'she' and 'his', and context tells you which.",d2:[["Anna","Het jy broers of susters?","Do you have brothers or sisters?"],["Pieter","Ek het een broer en twee susters.","I have one brother and two sisters."],["Anna","Hoe oud is jou broer?","How old is your brother?"],["Pieter","Hy is tien jaar oud.","He is ten years old."]]},
+col:{g:"Adjectives go before the noun: ’n rooi appel. After 'is' they follow: Die appel is rooi. Some adjectives take -e before a noun, like goed becoming ’n goeie dag (a good day), but colours such as rooi, blou and swart stay the same.",d2:[["Anna","Watter kleur hou jy van?","Which colour do you like?"],["Pieter","Ek hou van blou.","I like blue."],["Anna","Ek hou van groen.","I like green."],["Pieter","Groen is mooi.","Green is pretty."]]},
+ani:{g:"Adding -tjie or -ie makes things small and cute: hond becomes hondjie (puppy), kat becomes katjie, voël becomes voëltjie. Afrikaans speakers use these diminutives all the time.",d2:[["Anna","Kyk! Daar is ’n perd.","Look! There is a horse."],["Pieter","Ja, en ’n koei en ’n skaap.","Yes, and a cow and a sheep."],["Anna","Ek hou van diere.","I like animals."],["Pieter","Ek ook!","Me too!"]]},
+day:{g:"'Op' means 'on': op Maandag. 'Elke' means 'every': elke dag. Days can be plural: Maandae means Mondays.",d2:[["Anna","Wat doen jy Maandag?","What are you doing on Monday?"],["Pieter","Ek werk. En jy?","I am working. And you?"],["Anna","Ek werk ook.","I am working too."],["Pieter","Vrydag is lekker!","Friday is great!"]]},
+out:{g:"Directions: links is left, regs is right, reguit is straight ahead. 'Naby' means near and 'ver' means far. Start requests with 'Verskoon my' to be polite.",d2:[["Toeris","Is die strand ver?","Is the beach far?"],["Plaaslike","Nee, dit is naby.","No, it is near."],["Toeris","Baie dankie!","Thank you very much!"],["Plaaslike","Dis ’n plesier!","You're welcome!"]]},
+verb:{g:"Past tense: put 'het' before the verb and 'ge-' on the verb: ek werk becomes ek het gewerk (I worked). The future uses 'sal': ek sal werk (I will work).",d2:[["Anna","Wat doen jy vandag?","What are you doing today?"],["Pieter","Ek werk en dan lees ek.","I work and then I read."],["Anna","Lekker!","Great!"]]},
+slang:{g:"'Ja-nee' is a classic South African phrase that means 'yes, indeed'. 'Sjoe' means 'wow'. 'Plesier' on its own is a casual short form of 'Dis ’n plesier' (it's a pleasure), used to answer thanks. 'Jy is welkom' also exists but is a word-for-word copy of English that locals rarely say. 'Ag' softens a sentence: Ag nee! means 'oh no!'.",d2:[["Pieter","Hoe was die braai?","How was the braai?"],["Anna","Dit was baie lekker!","It was very nice!"],["Pieter","Lekker, boet!","Great, mate!"]]}};
+Object.keys(EX2).forEach(k=>{D[k].g=EX2[k].g;D[k].dlg2=EX2[k].d2});
+function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?0:j}for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
 let step={};
 function unitPage(id){
  const u=U.find(x=>x.id===id),d=D[id],s=step[id]||{};
  app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><h3 style="margin:0">${u.ic} ${u.n}</h3></div><p class="sub">Work through the steps in order: learn the words, read the conversation, then practise.</p>
  <div class="unit" id="s1"><div class="ic">1</div><div style="flex:1"><h3>Learn the words</h3><p>${u.w.length} items with sound and a tip</p></div><div>${s.a?"✅":"▶"}</div></div>
- <div class="unit" id="s2"><div class="ic">2</div><div style="flex:1"><h3>Conversation</h3><p>Read, listen, then reply</p></div><div>${s.b?"✅":"▶"}</div></div>
+ <div class="unit" id="s2"><div class="ic">2</div><div style="flex:1"><h3>Conversation</h3><p>Two conversations: read, listen, then reply</p></div><div>${s.b?"✅":"▶"}</div></div>
  <div class="unit" id="s3"><div class="ic">3</div><div style="flex:1"><h3>Practice</h3><p>10 exercises · earn stars</p></div><div>${"★".repeat(Math.min(4,S.done[id]||0))||"▶"}</div></div>`;
  $("#bk").onclick=learn;$("#s1").onclick=()=>teach(id);$("#s2").onclick=()=>convo(id);$("#s3").onclick=()=>startLesson(id);
 }
 function teach(id){
  const u=U.find(x=>x.id===id),items=u.w;let i=-1;
  const draw=()=>{
-  if(i<0){app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><div class="prog"><i style="width:0%"></i></div></div><div class="card" style="text-align:left;cursor:default"><h3 style="margin-top:0">${u.ic} ${u.n}: before you start</h3><p>${esc(D[id].tip)}</p></div><button class="btn" id="nx">Show me the words</button>`;
+  if(i<0){app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><div class="prog"><i style="width:0%"></i></div></div><div class="card" style="text-align:left;cursor:default"><h3 style="margin-top:0">${u.ic} ${u.n}: before you start</h3><p>${esc(D[id].tip)}</p><h4 style="margin:14px 0 4px">Grammar</h4><p style="margin:0">${esc(D[id].g)}</p></div><button class="btn" id="nx">Show me the words</button>`;
    $("#bk").onclick=()=>unitPage(id);$("#nx").onclick=()=>{i=0;draw()};return}
   if(i>=items.length){step[id]={...(step[id]||{}),a:1};S.xp+=5;save();hdr();unitPage(id);return}
   const [a,e]=items[i];
   app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><div class="prog"><i style="width:${(i+1)/items.length*100}%"></i></div></div><div class="card" id="cd"><div class="w">${esc(a)}</div><p style="font-size:20px;margin:14px 0 0">${esc(e)}</p><p class="sub">tap the card to hear it</p></div><div class="row"><button class="btn sec" id="h1">🔊 Hear</button><button class="btn sec" id="h2">🐢 Slow</button></div><div class="row" style="margin-top:10px"><button class="btn sec" id="pv">Back</button><button class="btn" id="nx">${i==items.length-1?"Finish":"Next"}</button></div>`;
   speak(a);$("#cd").onclick=()=>speak(a,true);$("#h1").onclick=()=>speak(a,true);$("#h2").onclick=()=>speak(a,true,.5);$("#bk").onclick=()=>unitPage(id);$("#pv").onclick=()=>{i--;draw()};$("#nx").onclick=()=>{i++;draw()}};
  draw()}
-function convo(id){
- const u=U.find(x=>x.id===id),L=D[id].dlg;let mode="read",showEn=true;
+function convo(id,n=0){
+ const u=U.find(x=>x.id===id),L=n?D[id].dlg2:D[id].dlg;let mode="read",showEn=true;
  const read=()=>{app.innerHTML=`<div class="top"><button class="x" id="bk">←</button><h3 style="margin:0">${u.ic} Conversation</h3></div><p class="sub">Tap a line to hear it.</p>`+
   L.map((l,i)=>`<div class="card" style="text-align:left;min-height:0;padding:12px;margin:8px 0" data-i="${i}"><small>${esc(l[0])}</small><div style="font-size:19px;font-weight:700">${esc(l[1])}</div>${showEn?`<div class="sub">${esc(l[2])}</div>`:""}</div>`).join("")+
   `<div class="row" style="margin-top:12px"><button class="btn sec" id="te">${showEn?"Hide":"Show"} English</button><button class="btn sec" id="pa">Play all</button></div><button class="btn" id="go">Now you reply</button>`;
@@ -192,7 +237,7 @@ function convo(id){
   const me=L[1][0]==L[0][0]?L[0][0]:L[1][0];const idx=L.map((l,i)=>i).filter(i=>L[i][0]===me&&i>0);
   const poolAll=[].concat(...Object.values(D).map(x=>x.dlg));let k=0,wrong=0;
   const turn=()=>{
-   if(k>=idx.length){step[id]={...(step[id]||{}),b:1};S.xp+=10;save();hdr();app.innerHTML=`<div class="big">💬</div><h2 style="text-align:center">Gesprek klaar!</h2><p class="sub" style="text-align:center">${wrong} mistake${wrong==1?"":"s"}</p><button class="btn" id="b">Continue</button>`;$("#b").onclick=()=>unitPage(id);return}
+   if(k>=idx.length){const more=!n&&D[id].dlg2;if(!more){step[id]={...(step[id]||{}),b:1}}S.xp+=10;save();hdr();app.innerHTML=`<div class="big">💬</div><h2 style="text-align:center">Gesprek klaar!</h2><p class="sub" style="text-align:center">${wrong} mistake${wrong==1?"":"s"}${more?" · one more conversation to go":""}</p><button class="btn" id="b">Continue</button>`;$("#b").onclick=()=>more?convo(id,1):unitPage(id);return}
    const i=idx[k],ans=L[i][1];
    const ds=sh(poolAll.filter(x=>x[0]!==undefined&&x[1]!==ans&&x[1].length<45)).slice(0,2).map(x=>x[1]);
    const opts=sh([ans,...ds]);
@@ -216,23 +261,26 @@ function ex(){
  const q=run.q[run.i];const pct=run.i/run.q.length*100;
  let h=`<div class="top"><button class="x" id="qx">✕</button><div class="prog"><i style="width:${pct}%"></i></div></div><div class="q">${esc(q.p)}</div>`;
  if(q.listen)h+=`<button class="spk" id="sp">🔊</button>`;else if(q.sp)h+=`<button class="spk" id="sp">🔊</button>`;
- if(q.t==="mc")h+=q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("");
+ if(q.sub)h+=`<p class="sub">${esc(q.sub)}</p>`;
+ if(q.t==="build")h+=`<div id="asl" class="slots"></div><div id="bnk" class="slots"></div><button class="btn" id="ck">Check</button>`;
+ else if(q.t==="mc")h+=q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("");
  else h+=`<p class="sub">Type it in Afrikaans (accents optional)</p><input type="text" id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" id="ck">Check</button>`;
  h+=`<div id="fb"></div>`;app.innerHTML=h;
  $("#qx").onclick=()=>{if(confirm("Quit this lesson?"))render()};
  const say=q.listen||(q.sp===1?null:q.sp);
  if($("#sp")){$("#sp").onclick=()=>speak(q.listen||q.item.a,true);if(q.listen||q.sp===q.item.a)setTimeout(()=>speak(q.listen||q.item.a),250)}
- if(q.t==="mc")app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.dataset.o===q.ans,b));
- else{const inp=$("#in");inp.focus();const go=()=>answer(norm(inp.value)===norm(q.ans),null,inp.value);$("#ck").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()}}
+ if(q.t==="build"){const sel=[],bank=q.words.map((w,i)=>({w,i}));const dr=()=>{$("#asl").innerHTML=sel.map((t,k)=>`<button class="tile" data-k="${k}">${esc(t.w)}</button>`).join("");$("#bnk").innerHTML=bank.map((t,k)=>`<button class="tile" data-k="${k}">${esc(t.w)}</button>`).join("");$("#asl").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{bank.push(sel.splice(b.dataset.k,1)[0]);dr()});$("#bnk").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{sel.push(bank.splice(b.dataset.k,1)[0]);dr()})};dr();$("#ck").onclick=()=>{if(bank.length)return;const g=sel.map(t=>t.w).join(" ");answer(norm(g)===norm(q.ans),null,g)}}
+ else if(q.t==="mc")app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.dataset.o===q.ans,b));
+ else{const inp=$("#in");inp.focus();const go=()=>{const t=norm(inp.value),acc=[q.ans,...(q.alts||[])].map(norm);let ok=acc.includes(t),note="";if(!ok&&q.ans.length>5&&acc.some(a=>lev(a,t)<=1)){ok=true;note="Nearly: check the spelling"}answer(ok,null,inp.value,note)};$("#ck").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()}}
 }
-function answer(ok,btn,typed){
+function answer(ok,btn,typed,note){
  const q=run.q[run.i];touch();S.today.n++;
  if(q.t==="mc"){app.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.o===q.ans)b.classList.add("ok")});if(!ok&&btn)btn.classList.add("bad")}
- else{$("#in").disabled=true}
+ else if($("#in")){$("#in").disabled=true}else{app.querySelectorAll(".tile").forEach(b=>b.disabled=true)}
  grade(q.item.k,ok);
  if(ok){S.xp+=10}else{run.wrong++;run.q.push(q)}
- save();hdr();speak(q.item.a);
- $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?"Reg! Correct ✓":"Not quite"}<br><span style="font-weight:400">${esc(q.item.a)} = ${esc(q.item.e)}</span></div><button class="btn" id="nx">Continue</button>`;
+ save();hdr();const dsp=q.disp||[q.item.a,q.item.e];speak(dsp[0]);
+ $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?"Reg! Correct ✓":"Not quite"}${note?" ("+note+")":""}<br><span style="font-weight:400">${esc(dsp[0])}${q.ctx?"":" = "+esc(dsp[1])}</span>${q.ctx?`<br><span class="sub">Fits: ${esc(dsp[1])}</span>`:""}${!ok&&q.alts&&q.alts.length?`<br><span class="sub">Also accepted: ${esc(q.alts.join(", "))}</span>`:""}</div><button class="btn" id="nx">Continue</button>`;
  if($("#ck"))$("#ck").style.display="none";
  $("#nx").onclick=()=>{run.i++;ex()};$("#nx").focus();
 }
