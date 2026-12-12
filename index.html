@@ -13,7 +13,7 @@ body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#1d3a6a55,trans
 @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 header{position:sticky;top:0;background:#0b1220cc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:5;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center}
-header b{font-size:22px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header b{font-size:22px;font-weight:800;letter-spacing:-.5px}.lg{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .stats{display:flex;align-items:center;gap:8px}
 .stats span{background:var(--card);border-radius:999px;padding:5px 11px;font-weight:700;font-size:14px}
 .stats button{background:var(--card);border:0;color:var(--tx);border-radius:999px;padding:5px 11px;font-size:15px}
@@ -56,8 +56,14 @@ small{color:var(--mu)}a{color:var(--bl);text-decoration:none;font-size:18px}
 textarea{background:var(--card);color:var(--tx);border:2px solid var(--card2);border-radius:14px;padding:10px}
 .conf{position:fixed;top:-12px;width:10px;height:14px;z-index:99;pointer-events:none;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.8}}
+#splash{position:fixed;inset:0;z-index:200;background:radial-gradient(800px 500px at 50% 0,#2a2036,#0b0709);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;transition:opacity .6s}
+#splash.out{opacity:0;pointer-events:none}
+#splash img{width:100%;max-width:520px;border-radius:14px;border:8px solid #f6efe4;box-shadow:0 14px 40px #000a;transform:rotate(-1deg);animation:in .9s ease}
+#splash p{max-width:480px;font:italic 19px/1.5 Georgia,"Times New Roman",serif;color:#f6e9d2;margin:26px 0 20px;animation:in 1.4s ease}
+#splash button{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;border-radius:16px;padding:13px 30px;font-size:16px;font-weight:800;color:#1c1100}
 </style></head><body>
-<header><b>🇿🇦 Praat</b><div class="stats"><span id="st">🔥0</span><span id="xp">⭐0</span><button id="au" title="Audio on/off">🔊</button></div></header>
+<header><b style="display:flex;align-items:center"><svg viewBox="0 0 900 600" width="30" height="20" style="border-radius:3px;vertical-align:-3px;margin-right:6px" aria-label="South African flag"><defs><clipPath id="fc"><rect width="900" height="600"/></clipPath></defs><g clip-path="url(#fc)"><rect width="900" height="300" fill="#E03C31"/><rect y="300" width="900" height="300" fill="#001489"/><path d="M0 0L345 300H900M0 600L345 300" fill="none" stroke="#fff" stroke-width="190" stroke-linejoin="miter"/><path d="M0 0L345 300H900M0 600L345 300" fill="none" stroke="#007749" stroke-width="100" stroke-linejoin="miter"/><path d="M0 0V600L300 300Z" fill="#FFB81C"/><path d="M0 70V530L205 300Z" fill="#000"/></g></svg><span class="lg">Praat</span></b><div class="stats"><span id="st">🔥0</span><span id="xp">⭐0</span><button id="au" title="Audio on/off">🔊</button></div></header>
+<div id="splash"><img src="family.jpg" alt="Family photo"><p>Aan my dierbare ouma, oupa, ma, tannie, oom.<br>Julle is alles vir my; julle sal altyd in my hart wees.</p><button id="go">Gaan voort</button></div>
 <div class="wrap" id="app"></div>
 <nav><button data-t="learn" class="on"><i>📚</i>Learn</button><button data-t="review"><i>🔁</i>Review</button><button data-t="cards"><i>🃏</i>Cards</button><button data-t="words"><i>📖</i>Words</button><button data-t="me"><i>👤</i>Me</button></nav>
 <script>
@@ -238,5 +244,6 @@ function me(){const learned=Object.values(S.box).filter(b=>b.b>=3).length;
  $("#im").onclick=()=>{const t=$("#ta");if(t.style.display==="none"||!t.value){t.style.display="block";t.placeholder="Paste exported data, then tap Import again";return}try{S=JSON.parse(t.value);save();hdr();me()}catch(e){alert("Invalid data")}};
  $("#rs").onclick=()=>{if(confirm("Delete all progress?")){localStorage.removeItem("praat");location.reload()}}}
 $("#au").onclick=()=>{S.mute=!S.mute;save();applyAud();speechSynthesis&&speechSynthesis.cancel();if(!run||tab!=="learn")render();else render()};applyAud();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+$("#go").onclick=()=>{$("#splash").classList.add("out");setTimeout(()=>$("#splash").remove(),700)};
 hdr();render();
 </script></body></html>
