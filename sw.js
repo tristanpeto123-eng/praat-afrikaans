@@ -1,4 +1,4 @@
-const C="praat-v8",F=["./","index.html","manifest.json","icon-192.png","icon-512.png","family.jpg"];
+const C="praat-v9",F=["./","index.html","manifest.json","icon-192.png","icon-512.png","family.jpg","level2.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))));
-self.addEventListener("fetch",e=>e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request))));
+self.addEventListener("fetch",e=>e.respondWith(fetch(e.request).then(async r=>{let out=r;const p=new URL(e.request.url).pathname;if(r.ok&&(e.request.mode==="navigate"||/(\/|index\.html)$/.test(p))){const t=await r.clone().text();if(t.includes("</body>")&&!t.includes("level2.js")){out=new Response(t.replace("</body>",'<script src="level2.js"></script></body>'),{status:200,headers:{"Content-Type":"text/html; charset=utf-8"}})}}const c=out.clone();caches.open(C).then(x=>x.put(e.request,c));return out}).catch(()=>caches.match(e.request))));
